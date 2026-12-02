@@ -173,7 +173,132 @@ def extract(workers=4):
     print("bitti", df.shape, f"{time.time() - t0:.0f}s", "boş oranı:", df[ALL].isna().mean().round(3).max())
 
 
+
+
+# ----------------------------------------------------------------------------- B5: yüksek çözünürlük (8 px/tb) ve satır/bölge özetleri
+B5_HR = ["b5hr_" + k[3:] for k in B1]
+B5_LINE = [f"b5l_{m}_{s}" for m in ("loops", "endpt", "solid", "tort") for s in ("mean", "max", "min", "sd")]
+B5 = B5_HR + B5_LINE
+BLOCKS["B5"] = B5
+HR_PPU, HR_LINE_PX = 8.0, 6
+
+
+def block_b5(ink, ppu=HR_PPU):
+    """8 px/tb render (kalem kalınlığı 4 px/tb'dekiyle aynı mm): (a) B1 özellikleri yüksek çözünürlükte, (b) B1'in dört ölçüsünün satır bazında dağılımı (ortalama/en büyük/en küçük/sd)."""
+    out = {k: np.nan for k in B5}
+    if int(ink.sum()) < 800:
+        return out
+    b1 = block_features(ink, ppu)
+    for k in B1:
+        out["b5hr_" + k[3:]] = b1[k]
+    prof = ink.sum(1).astype(float)
+    pitch = geom.estimate_pitch(prof, ppu)
+    peaks, bounds = geom.find_lines(prof, pitch)
+    lab, n = ndi.label(ink, structure=np.ones((3, 3)))
+    props = [p for p in regionprops(lab) if p.area >= 4 * geom.MIN_COMP_PX]
+    if len(props) < 8 or len(peaks) < 2:
+        return out
+    sk = skeletonize(ink)
+    nb = ndi.convolve(sk.astype(np.uint8), np.ones((3, 3), np.uint8), mode="constant") - 1
+    ends = (nb == 1) & sk
+    bg_lab, nbg = ndi.label(~ink)
+    border = set(np.unique(np.r_[bg_lab[0], bg_lab[-1], bg_lab[:, 0], bg_lab[:, -1]]))
+    cy = np.array([(p.bbox[0] + p.bbox[2]) / 2 for p in props])
+    per = {"loops": [], "endpt": [], "solid": [], "tort": []}
+    for k in range(len(bounds) - 1):
+        top, bot = bounds[k], bounds[k + 1]
+        idx = [i for i in range(len(props)) if top <= cy[i] < bot]
+        if len(idx) < 4:
+            continue
+        loops, sols, tort, sk_n, e_n = 0, [], [], 0, 0
+        for i in idx:
+            p = props[i]; sl = p.slice; m = lab[sl] == p.label
+            sub = bg_lab[sl]; hs = np.unique(sub[(~m)]) if (~m).any() else []
+            loops += sum(1 for h in hs if h not in border and h > 0 and (sub == h).sum() >= 4 and not (np.any(sub[0] == h) or np.any(sub[-1] == h) or np.any(sub[:, 0] == h) or np.any(sub[:, -1] == h)))
+            sols.append(p.solidity)
+            s_len = int((sk[sl] & m).sum()); sk_n += s_len; e_n += int((ends[sl] & m).sum())
+            ext = max(p.bbox[2] - p.bbox[0], p.bbox[3] - p.bbox[1])
+            if ext > 0:
+                tort.append(s_len / ext)
+        per["loops"].append(loops / len(idx)); per["endpt"].append(e_n / max(sk_n, 1)); per["solid"].append(float(np.median(sols))); per["tort"].append(float(np.median(tort)) if tort else np.nan)
+    if len(per["loops"]) >= 2:
+        for m, v in per.items():
+            v = np.asarray(v, float)
+            out[f"b5l_{m}_mean"] = float(np.nanmean(v)); out[f"b5l_{m}_max"] = float(np.nanmax(v)); out[f"b5l_{m}_min"] = float(np.nanmin(v)); out[f"b5l_{m}_sd"] = float(np.nanstd(v))
+    return out
+
+
+def _job5(args):
+    path, image = args
+    from .io import SVC_DIR
+    from .render import render_strokes, split_strokes
+    from .io import read_svc
+    st = split_strokes(read_svc(SVC_DIR / path))
+    ink = np.asarray(render_strokes(st, px_per_mm=HR_PPU, line_px=HR_LINE_PX, canvas="tablet").image) < 128
+    try:
+        f = block_b5(ink, HR_PPU)
+    except Exception as e:  # noqa: BLE001
+        f = {k: np.nan for k in B5}; f["error"] = str(e)[:60]
+    f["image"] = image
+    return f
+
+
+def extract_b5(workers=4):
+    import time
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import phase1 as P1
+    from .io import out_path
+    dv, _, _ = P1.load_inputs()
+    assert not (dv.bolum == "test").any()
+    t0 = time.time(); rows = []
+    with ProcessPoolExecutor(workers) as ex:
+        for i, r in enumerate(ex.map(_job5, list(zip(dv.path, dv.image)), chunksize=4)):
+            rows.append(r)
+            if i % 50 == 0:
+                print(i, f"{time.time() - t0:.0f}s", flush=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(out_path("phase5/block_features_b5.csv"), index=False, encoding="utf-8", lineterminator="\n")
+    print("bitti", df.shape, f"{time.time() - t0:.0f}s", "boş oranı:", df[B5].isna().mean().round(3).max())
+
+
+def _job_aug(args):
+    path, image = args
+    from . import geom2
+    from .io import SVC_DIR
+    vs = [v for v in geom2.TRAIN_AUG if v != geom2.ORIGINAL]
+    rows = []
+    for v, (ink, ppu) in geom2.record_variants(SVC_DIR / path, only=set(vs)).items():
+        try:
+            f = block_features(ink, ppu)
+        except Exception as e:  # noqa: BLE001
+            f = {k: np.nan for k in ALL}; f["error"] = str(e)[:60]
+        f["image"] = image; f["variant"] = v; rows.append(f)
+    return rows
+
+
+def extract_aug(workers=4):
+    """Ölçeksiz kol (S2s) için B1–B4'ü eğitim artırma render'larında da çıkarır (özgün render block_features.csv'de)."""
+    import time
+    from concurrent.futures import ProcessPoolExecutor
+
+    from . import phase1 as P1
+    from .io import out_path
+    dv, _, _ = P1.load_inputs()
+    assert not (dv.bolum == "test").any()
+    t0 = time.time(); rows = []
+    with ProcessPoolExecutor(workers) as ex:
+        for i, r in enumerate(ex.map(_job_aug, list(zip(dv.path, dv.image)), chunksize=4)):
+            rows.extend(r)
+            if i % 50 == 0:
+                print(i, f"{time.time() - t0:.0f}s", flush=True)
+    df = pd.DataFrame(rows)
+    df.to_csv(out_path("phase5/block_features_aug.csv"), index=False, encoding="utf-8", lineterminator="\n")
+    print("bitti", df.shape, f"{time.time() - t0:.0f}s")
+
+
 if __name__ == "__main__":
+    import sys
     import warnings
     warnings.filterwarnings("ignore")
-    extract()
+    {"b5": extract_b5, "aug": extract_aug}.get(sys.argv[1] if len(sys.argv) > 1 else "", extract)()

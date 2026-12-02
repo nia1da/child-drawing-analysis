@@ -243,3 +243,6 @@ Dogrulayici (`docs/dogrulama/2026-12-02-diagramo-faz3.md`) sonrası D1/P2c/F4E/"
 
 ## Faz 5 (model optimizasyonu): Aşama 0 ve CPU pilotları (2026-12-02)
 Plan ve onay kararları: `docs/plan_diagramo_faz5.md`; GPU planı (onay bekliyor): `docs/plan_diagramo_faz5_gpu.md`; sonuç özeti ve tablolar: `docs/faz5_sonuclar/`. Özet: S0n (P2a-nested) 0,488 QWK; tarihsel P2a (0,527) ≈ 0,04 iyimser. İç-CV pilotunda en büyük kaldıraç çıktı işleme (açılım/kesim: çoğunlukla +0,03…+0,08 QWK, ama MAE +0,055…+0,136) ve B1 harf biçimi bloğu (+0,03…+0,04; maddelere dağılımı modele göre değişiyor, MAE kısıtını geçen tek umutlu yol); topluluk, HGB, Ridge/ENet, çocuk-eşit ağırlık ve B2–B4 elendi. Fotoğraf başarısı doğrulanmadı.
+
+## Faz 5 ikinci tur (2026-12-02): S1/S2 ve G0
+Ayrıntı `docs/faz5_sonuclar/s12_onkayit.md` (ön-kayıt) ve `s12_sonuc.md`. Özet: dengeli kol S2B 0,558 QWK / 0,589 MAE (S0n 0,488 / 0,591; ön-kayıtlı ölçütlerle doğrulanmış iyileşme), yalnız-QWK kolu S2P 0,593 / 0,646 (MAE kısıtı nedeniyle keşifsel). Kazancın büyük kısmı iç-CV'de öğrenilen çıktı kalibrasyonundan (spread/kesim) ve B1 harf biçimi bloğundan gelir. Tablet render'ına aittir; gerçek fotoğraf başarısı doğrulanmamıştır; dış katlar önceden görüldüğü için tam bağımsız doğrulama değildir. G0 GPU smoke testi geçti (98 sn/fit, 1,1 GB); G1/G2 onay bekliyor.

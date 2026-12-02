@@ -5,8 +5,6 @@ global ortalama + global maksimum havuzlaması (512 + 512 = 1024 boyut) alınır
 """
 import numpy as np
 import pandas as pd
-import torch
-import torchvision
 from PIL import Image
 from sklearn.decomposition import PCA
 from sklearn.model_selection import GroupKFold
@@ -26,6 +24,8 @@ def embed(names, variant="tablet", device=None, cache=True):
         z = np.load(f, allow_pickle=True)
         if list(z["names"]) == list(names):
             return z["emb"]
+    import torch
+    import torchvision
     device = device or ("cuda" if torch.cuda.is_available() else "cpu")
     net = torchvision.models.resnet18(weights=torchvision.models.ResNet18_Weights.DEFAULT)
     body = torch.nn.Sequential(*list(net.children())[:-2]).to(device).eval()

@@ -115,6 +115,9 @@ def load_base():
     bf = OUT / PH / "block_features.csv"
     if bf.exists():
         X = X.merge(pd.read_csv(bf, encoding="utf-8").drop(columns=["error"], errors="ignore"), on="image", how="left")
+    b5 = OUT / PH / "block_features_b5.csv"
+    if b5.exists():
+        X = X.merge(pd.read_csv(b5, encoding="utf-8").drop(columns=["error"], errors="ignore"), on="image", how="left")
     pl = P3.pools(dv, feats_v1)
     return X.reset_index(drop=True), pl
 
@@ -178,8 +181,45 @@ def _fit_generic(name, tr, t, cols, w=None):
         m = _OLw(0.3).fit(Xtr, tr[t].values, w)
         return lambda df: m.predict_cont(pre.transform(X(df)))
     else:
-        raise ValueError(name)
+        m = _fit_tuned(name, Xtr, y, w)
     return lambda df: m.predict(pre.transform(X(df)))
+
+
+# Ön-kayıtlı küçük ızgaralar (Faz 5 ikinci tur): ad = aile_parametre. Tümü tek iş parçacıklı (işçi süreçleri paralel).
+GRID = {
+    "RFg": {f"RFg_l{l}_m{m}": dict(l=l, m=m) for l in (3, 5, 8) for m in (0.3, 0.5)},
+    "ETg": {f"ETg_l{l}_m{m}": dict(l=l, m=m) for l in (2, 4) for m in (0.3, 0.6)},
+    "HGBg": {"HGBg_d2": dict(d=2, lr=0.03, it=150, leaf=20, l2=3.0), "HGBg_d3": dict(d=3, lr=0.03, it=120, leaf=25, l2=5.0)},
+    "LGB": {"LGB_a": dict(nl=4, mcs=20, lr=0.03, n=200, cs=0.5), "LGB_b": dict(nl=8, mcs=15, lr=0.03, n=150, cs=0.5)},
+    "XGB": {"XGB_a": dict(d=2, lr=0.03, n=250, mcw=5, cs=0.5), "XGB_b": dict(d=3, lr=0.03, n=200, mcw=8, cs=0.5)},
+    "CB": {"CB_a": dict(d=4, lr=0.04, n=300, l2=5.0), "CB_b": dict(d=6, lr=0.04, n=300, l2=10.0)},
+}
+TUNED = {k: fam for fam, d in GRID.items() for k in d}
+
+
+def _fit_tuned(name, Xtr, y, w):
+    fam, pr = TUNED[name], GRID[TUNED[name]][name]
+    if fam == "RFg":
+        from sklearn.ensemble import RandomForestRegressor
+        return RandomForestRegressor(n_estimators=300, min_samples_leaf=pr["l"], max_features=pr["m"], random_state=0, n_jobs=1).fit(Xtr, y, sample_weight=w)
+    if fam == "ETg":
+        from sklearn.ensemble import ExtraTreesRegressor
+        return ExtraTreesRegressor(n_estimators=300, min_samples_leaf=pr["l"], max_features=pr["m"], random_state=0, n_jobs=1).fit(Xtr, y, sample_weight=w)
+    if fam == "HGBg":
+        from sklearn.ensemble import HistGradientBoostingRegressor
+        return HistGradientBoostingRegressor(learning_rate=pr["lr"], max_iter=pr["it"], max_depth=pr["d"], min_samples_leaf=pr["leaf"], l2_regularization=pr["l2"], random_state=0).fit(Xtr, y, sample_weight=w)
+    if fam == "LGB":
+        import lightgbm as lgb
+        return lgb.LGBMRegressor(num_leaves=pr["nl"], min_child_samples=pr["mcs"], learning_rate=pr["lr"], n_estimators=pr["n"], colsample_bytree=pr["cs"], subsample=0.8, subsample_freq=1,
+                                 reg_lambda=5.0, random_state=0, n_jobs=1, verbose=-1).fit(Xtr, y, sample_weight=w)
+    if fam == "XGB":
+        import xgboost as xgb
+        return xgb.XGBRegressor(max_depth=pr["d"], learning_rate=pr["lr"], n_estimators=pr["n"], min_child_weight=pr["mcw"], colsample_bytree=pr["cs"], subsample=0.8, reg_lambda=5.0,
+                                random_state=0, n_jobs=1, tree_method="hist").fit(Xtr, y, sample_weight=w)
+    if fam == "CB":
+        from catboost import CatBoostRegressor
+        return CatBoostRegressor(depth=pr["d"], learning_rate=pr["lr"], iterations=pr["n"], l2_leaf_reg=pr["l2"], random_seed=0, thread_count=1, verbose=False, allow_writing_files=False).fit(Xtr, y, sample_weight=w)
+    raise ValueError(name)
 
 
 FIXED_CFG = {"RF_secilen", "RF_tum", "OL_secilen_C0.1", "OL_secilen_C0.3", "OL_tum_C0.03"}
@@ -300,6 +340,9 @@ PILOT_GROUPS = {
     "sf": [("P4a_fixed", "sfa"), ("P4_fixed", "sf"), ("RF_tum", "sfa"), ("ET", "sfa")],
     "base": [("P2a_fixed", "a"), ("P2a_fixed", "p2"), ("RF_tum", "a"), ("RF_secilen", "a"), ("OL_secilen_C0.1", "a"), ("OL_secilen_C0.3", "a"), ("OL_tum_C0.03", "a")],
     "models": [("ET", "a"), ("HGB", "a"), ("Ridge", "a"), ("ENet", "a"), ("MLPmt", "a")],
+    "tuned": [(n, "a") for n in GRID["RFg"]] + [(n, "a") for n in GRID["ETg"]] + [(n, "a") for n in GRID["HGBg"]],
+    "boost": [(n, "a") for n in list(GRID["LGB"]) + list(GRID["XGB"]) + list(GRID["CB"])],
+    "b5": [(m, p) for p in ("a+B5", "a+B1+B5") for m in ("RF_tum", "OL_secilen_C0.3", "ET")] + [("ET", "a+B1")],
     "weights": [("RFw", "a"), ("OLw", "a"), ("RFc", "a"), ("OLc", "a")],
     "blocks": [(m, p) for p in ("a+B1", "a+B2", "a+B3", "a+B4", "a+B1+B2+B3+B4") for m in ("RF_tum", "OL_secilen_C0.3")] + [("ET", "a+B1+B2+B3+B4")],
 }
@@ -365,7 +408,7 @@ def analyze(base=("P2a_fixed", "a"), only=None, out_name="pilot_ozet.csv"):
     table = {}
     for n in names:
         table[n] = scores(raw[n])
-    for b in [n for n in names if n.split("@")[0] in ("P2a_fixed", "RF_tum", "ET", "HGB")]:
+    for b in [n for n in names if n.split("@")[0] in ("P2a_fixed", "RF_tum", "ET", "HGB") or n.split("@")[0] in TUNED]:
         table[f"CUTS({b})"] = scores(raw[b], "cuts")
     for b in names:
         if b.split("@")[0] not in ("Ridge", "ENet", "RFc"):
@@ -401,6 +444,39 @@ def analyze(base=("P2a_fixed", "a"), only=None, out_name="pilot_ozet.csv"):
     res = pd.DataFrame(out).sort_values("d_qwk", ascending=False)
     res.to_csv(out_path(f"{PH}/{out_name}"), index=False, encoding="utf-8", lineterminator="\n")
     return res
+
+
+def chain_pilot(bases=(("P2a_fixed", "a"), ("RF_tum", "a"), ("OL_secilen_C0.3", "a"), ("RFg_l5_m0.3", "a"))):
+    """Madde bağlama pilotu: bir maddenin sürekli tahmini = Ridge(üç maddenin iç-OOF sürekli tahminleri); Ridge yalnız diğer iç katların OOF'unda öğrenilir (çapraz uydurma).
+    Karşılaştırma: aynı yöntemin kendi düz (NONE) ve açılımlı (SPREAD) hâli. Yalnız iç OOF."""
+    from sklearn.linear_model import Ridge
+    X, _ = _ctx(); y_of = X.set_index("image")[T]
+    rows = []
+    for m, p in bases:
+        d = _load_pilot(m, p)
+        if d is None:
+            continue
+        res = {k: [] for k in ("none", "chain", "spread")}
+        for (f, s), g in d.groupby(["f", "seed"]):
+            yy = y_of.loc[g.image.values]; inn = g.inner.values
+            C = g[[f"c_{t}" for t in T]].values
+            for ti, t in enumerate(T):
+                y = yy[t].values.astype(int)
+                pc, ps = np.zeros(len(g), int), np.zeros(len(g), int)
+                for j in range(4):
+                    L, Tm = inn != j, inn == j
+                    r = Ridge(alpha=5.0).fit(C[L], y[L]); pc[Tm] = M.to_class(r.predict(C[Tm]))
+                    m_, k = fit_spread(C[L, ti], y[L]); ps[Tm] = M.to_class(m_ + k * (C[Tm, ti] - m_))
+                for key, pr in (("none", M.to_class(C[:, ti])), ("chain", pc), ("spread", ps)):
+                    res[key].append((f, s, t, *conf_metrics(y, pr)))
+        tab = {k: pd.DataFrame(v, columns=["f", "seed", "t", "qwk", "mae"]) for k, v in res.items()}
+        b3 = tab["none"].groupby(["f", "seed"])[["qwk", "mae"]].mean()
+        for k in ("chain", "spread"):
+            m3 = tab[k].groupby(["f", "seed"])[["qwk", "mae"]].mean(); dq = m3.qwk - b3.qwk
+            rows.append(dict(taban=f"{m}@{p}", post=k, qwk=m3.qwk.mean(), d_qwk_kendi_tabani=dq.mean(), pozitif=int((dq > 0).sum()), d_mae=(m3.mae - b3.mae).mean()))
+    out = pd.DataFrame(rows)
+    out.to_csv(out_path(f"{PH}/pilot_chain.csv"), index=False, encoding="utf-8", lineterminator="\n")
+    return out
 
 
 # ----------------------------------------------------------------------------- S0 yeniden üretimi ve S0n
@@ -576,6 +652,8 @@ if __name__ == "__main__":
             print(analyze(("P4a_fixed", "sfa"), lambda n: n.endswith(("@sf", "@sfa")), "pilot_ozet_sf.csv").round(3).to_string(index=False))
         else:
             print(analyze(only=lambda n: not n.endswith(("@sf", "@sfa"))).round(3).to_string(index=False))
+    elif cmd == "chain":
+        print(chain_pilot().round(3).to_string(index=False))
     elif cmd == "checks":
         checks()
     elif cmd == "s0n":
