@@ -9,6 +9,14 @@ Son güncelleme: 2026-11-25. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **Aşama 3 (çizim yaşı ve görev uyumu):** görev uyumu ve mutlu–üzgün ayrışma raporda
   (adım 1–5 bitti, `docs/plan_gorev_uyumu.md`); test metrikleri (adım 6) da bitti. Sınıf düzeyi tahmini henüz planlanmadı.
 
+## Sınıf düzeyi tahmini (kido-development worktree, 2026-11-30)
+- Plan v3 onaylandı (`docs/plan_sinif_duzeyi.md`; kararlar `docs/kararlar.md` 2026-11-30). **A ve B (CPU) bitti**: `docs/sinif_duzeyi_ab.md`.
+  Bulgular: kenar/kâğıt izi yalnız ilkokul↔ortaokul ayrımını taşıyor (seviye içi yok); klasik ölçümlerle sınıf tahmini zayıf (MAE 1,547 vs hep-medyan 1,733; QWK 0,13); seviyeyi bilen medyan MAE 0,825.
+- **C (GPU) bitti (2026-12-02)**: `docs/sinif_duzeyi_c.md`. C2 ham en iyi (MAE 1,07, QWK 0,69; B 1,55, hep-medyan 1,73, seviyeyi bilen medyan [ayrıcalıklı] 0,83). Ordinal > sınıflandırma; iz-nötr girdi MAE'yi 0,08–0,13 artırdı (istenmeyen ipuçlarına olası bağımlılık göstergesi, kanıt değil). Held-out kaybı 2.–3. epoch'tan sonra artıyor, MAE düz.
+- **D1 soft voting bitti (2026-12-02, yeni eğitim yok)**: `docs/sinif_duzeyi_d1.md`. D1a (C1+C2) ham MAE 1,063 vs C2 ham 1,068 (ΔMAE −0,004, GA −0,015/+0,007): anlamlı üstünlük yok; nötrde −0,023 (GA 0'ı içermiyor ama −0,03 eşiğinin altında). C2 ham'ın seviyeyi bilen medyana avantajı −0,0215, GA (−0,076; +0,038): sıfırdan ayırt edilemiyor. 3 seed planı (≈2,4 saat asgari) ve komşu-toleranslı ordinal araştırma planı (`docs/plan_komsu_tolerans.md`) hazır, başlatılmadı.
+- **3 seed doğrulaması bitti (2026-12-03)**: `docs/sinif_duzeyi_seed.md` (ham; C1, C2, D1a; tohum 42/1/2). C2 ham MAE 1,070 ± 0,008 (C1 1,147 ± 0,011; D1a 1,059 ± 0,004). Kural 2.2: **C2, C1'in yerine geçer** (ΔMAE −0,077, her tohumda < 0); **D1a, C2'nin yerine geçmez** (−0,011 > −0,03 eşiği). Seviyeli avantaj −0,017, GA (−0,071; +0,043). İz-nötr için ek tohum yok.
+- **Sıradaki:** kullanıcı kararı (komşu-toleranslı deney `docs/plan_komsu_tolerans.md`, ≈1,8 saat GPU, planlandı/başlamadı). Test kontrolü, opsiyonel mimariler, rapor entegrasyonu yok. Push/merge yapılmadı.
+
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
   dogrulayici GEÇTİ, `docs/dogrulama/2026-11-10-cizgi-miktari.md`). Aşama sonu denetimi: uyumlu; belge düzeltmeleri yapıldı.
