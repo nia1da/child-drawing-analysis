@@ -217,17 +217,17 @@ def feature_table(images, variant="tablet", ppu=4.0, workers=4):
     """Manifest (sütun `image`) için özellik tablosu; `variant`: 'tablet' (kenar boşlukları anlamlı) ya da 'crop'."""
     from concurrent.futures import ProcessPoolExecutor
 
-    from .io import ROOT
-    base = ROOT / "processed" / "images" / variant
+    from .io import find
+    base = find("processed/images") / variant
     jobs = [(base / n, n, ppu, variant == "tablet") for n in images]
     with ProcessPoolExecutor(workers) as ex:
         return pd.DataFrame(list(ex.map(_row, jobs, chunksize=8)))
 
 
 if __name__ == "__main__":
-    from .io import ROOT
-    m = pd.read_csv(ROOT / "manifests" / "images.csv", encoding="utf-8")
+    from .io import find, out_path
+    m = pd.read_csv(find("manifests/images.csv"), encoding="utf-8")
     for v in ("tablet", "crop"):
         ft = feature_table(m.image, v)
-        ft.to_csv(ROOT / "manifests" / f"features_{v}.csv", index=False, encoding="utf-8", lineterminator="\n")
+        ft.to_csv(out_path(f"manifests/features_{v}.csv"), index=False, encoding="utf-8", lineterminator="\n")
         print(v, "özellik tablosu:", ft.shape, "| ok:", int(ft.ok.sum()))

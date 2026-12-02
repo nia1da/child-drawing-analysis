@@ -24,6 +24,13 @@ from .io import ROOT
 
 LABELS = [1, 2, 3, 4, 5]
 LOCK = ROOT / "metadata" / "test_used.json"
+# Karar K1 (2026-11-30): eski test kümesi kapalı; yeni geliştirme protokolüne (iç içe CV) dahil edilmez. `force` ile de açılmaz.
+TEST_CLOSED = True
+
+
+def assert_test_closed():
+    if TEST_CLOSED:
+        raise RuntimeError("Test kümesi kapalı (karar K1, 2026-11-30): geliştirme yalnız train+val üzerinde yapılır; açmak için kullanıcı kararı + kodda TEST_CLOSED değişikliği gerekir.")
 
 
 class OrdinalLogit:
@@ -171,6 +178,7 @@ def choose(table):
 
 def final_test(d, feats, chosen, force=False):
     """Seçilen yapılandırmalar train+val'de eğitilir, test kümesinde BİR KEZ değerlendirilir (kilit dosyası)."""
+    assert_test_closed()
     if LOCK.exists() and not force:
         raise RuntimeError(f"Test kümesi zaten kullanıldı ({LOCK.name}); yeniden kullanım yalnız kullanıcı kararıyla.")
     dev, te = d[d.bolum.isin(["train", "val"])], d[d.bolum == "test"]

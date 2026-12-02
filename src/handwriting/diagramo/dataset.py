@@ -12,7 +12,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from .io import RAW, ROOT, SVC_DIR, read_svc
+from .io import RAW, SVC_DIR, find, out_path, read_svc
 from .labels import usable_participants
 from .render import TABLET_MM, render_strokes, split_strokes
 
@@ -26,7 +26,7 @@ EXCLUDE_LABELS = {"not_complete"}  # yazı tamamlanmamış: metnin tamamı yok; 
 
 def records():
     """Kullanılabilir (omit=0) çocukların yazma kayıtları + hedefler + bayraklar. Hedefi eksik olan satırlar `usable=False`."""
-    inv = pd.read_csv(ROOT / "manifests" / "svc_inventory.csv", encoding="utf-8")
+    inv = pd.read_csv(find("manifests/svc_inventory.csv"), encoding="utf-8")
     w = inv[inv.kind == "writing"].copy()
     w["family"] = w.task.str.replace(r"-\d$", "", regex=True)
     w["grade_ver"] = w.task.str.extract(r"-(\d)$")[0].astype(int)
@@ -75,12 +75,12 @@ def _render_one(args):
 def render_all(workers=4, only_usable=True):
     rec = records()
     todo = rec[rec.usable] if only_usable else rec
-    out = ROOT / "processed" / "images"
+    out = out_path("processed/images/.keep").parent
     with ProcessPoolExecutor(workers) as ex:
         rows = list(ex.map(_render_one, [(r.path, r.image, out) for r in todo.itertuples()], chunksize=4))
     m = todo.merge(pd.DataFrame(rows), on="image")
     m["ppu"] = PPU; m["line_px"] = LINE_PX
-    m.to_csv(ROOT / "manifests" / "images.csv", index=False, encoding="utf-8", lineterminator="\n")
+    m.to_csv(out_path("manifests/images.csv"), index=False, encoding="utf-8", lineterminator="\n")
     return m
 
 
@@ -118,7 +118,7 @@ def split_children(rec):
 
 def write_split(rec):
     sp, score = split_children(rec)
-    path = ROOT / "manifests" / "splits.csv"
+    path = out_path("manifests/splits.csv")
     sp.sort_values("pid").to_csv(path, index=False, encoding="utf-8", lineterminator="\n")
     return sp, hashlib.sha256(path.read_bytes()).hexdigest()
 

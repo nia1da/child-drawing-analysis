@@ -7,7 +7,7 @@ Kullanılabilir katılımcı: `flag_to_omit_total == 0` (README/temizleme betiğ
 import numpy as np
 import pandas as pd
 
-from .io import ROOT, read_cognitive
+from .io import out_path, read_cognitive
 
 # (değişken, aile, araç, kod kitabından ölçek/kodlama, ilişkili yazı görevi, kim/nasıl (kod kitabında))
 CATALOG = [
@@ -94,8 +94,7 @@ def label_table(part=None):
 
 if __name__ == "__main__":
     t = label_table()
-    out = ROOT / "metadata" / "label_table.csv"
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out = out_path("metadata/label_table.csv")
     t.to_csv(out, index=False, encoding="utf-8", lineterminator="\n")
     pd.set_option("display.width", 250, "display.max_rows", 100, "display.max_colwidth", 38)
     print(t[["degisken", "n", "eksik", "ort", "sd", "min", "max", "auc_group"]].to_string(index=False))

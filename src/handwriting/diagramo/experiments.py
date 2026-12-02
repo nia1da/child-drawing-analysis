@@ -20,17 +20,16 @@ import pandas as pd
 from . import analysis as A
 from . import cnn as C
 from . import models as M
-from .io import ROOT, SVC_DIR, read_svc
+from .io import SVC_DIR, find, out_path, read_svc
 from .render import render_strokes, split_strokes
 
-META = ROOT / "metadata"
 POS = ["left_margin_tb", "right_margin_tb", "top_margin_tb", "bottom_margin_tb", "left_margin_raw_tb", "bottom_margin_raw_tb", "rbbox_area_frac"]
 VAL_VARIANTS = {"orijinal(3px,4ppu)": (4.0, 3), "ince(2px)": (4.0, 2), "kalin(5px)": (4.0, 5), "dusuk_coz(3ppu,2px)": (3.0, 2), "yuksek_coz(6ppu,4px)": (6.0, 4)}
 TRAIN_VARIANTS = {"a": (4.0, 2), "b": (4.0, 3), "c": (4.0, 4), "d": (4.0, 5), "e": (3.0, 2), "f": (5.0, 3)}  # render rastgeleleştirme: yalnız eğitim kümesi, etiketi değiştirmez
 
 
 def _save(df, name, **kw):
-    df.to_csv(META / name, index=kw.pop("index", False), encoding="utf-8", lineterminator="\n")
+    df.to_csv(out_path(f"metadata/{name}"), index=kw.pop("index", False), encoding="utf-8", lineterminator="\n")
 
 
 def analysis(reps=300):
@@ -88,7 +87,7 @@ def render():
     meta = d.set_index("image")[["is_copy", "school", "family"] + A.TARGETS]
     Fva = _feats_for(va, VAL_VARIANTS).join(meta, on="image")
     Ftr = _feats_for(tr, TRAIN_VARIANTS).join(meta, on="image")
-    chosen = M.choose(pd.read_csv(META / "model_a_development.csv")); cfgs = {c.name: c for c in M.CONFIGS}
+    chosen = M.choose(pd.read_csv(find("metadata/model_a_development.csv"))); cfgs = {c.name: c for c in M.CONFIGS}
     res, rows = [], []
     for t in A.TARGETS:
         for label, train in [("tek render (3px)", tr[tr[t].notna()]), ("render rastgeleleştirme (6 varyant)", Ftr[Ftr[t].notna()])]:
@@ -138,18 +137,19 @@ def clinical():
 
 def final_test():
     """Seçilen A ve B yapılandırmaları (geliştirme tablolarından, önceden yazılı kuralla) test kümesinde **bir kez**; kilit dosyası yazılır."""
+    M.assert_test_closed()
     if M.LOCK.exists():
         raise SystemExit("Test kümesi zaten kullanıldı (kilit dosyası var); yeniden kullanım yalnız kullanıcı kararıyla.")
     d = A.load_table(); feats = A.feature_columns(d)
-    chosenA = M.choose(pd.read_csv(META / "model_a_development.csv"))
-    nameB = M.choose(pd.read_csv(META / "model_b_development.csv"))
+    chosenA = M.choose(pd.read_csv(find("metadata/model_a_development.csv")))
+    nameB = M.choose(pd.read_csv(find("metadata/model_b_development.csv")))
     cfgB = {t: (n.split("_")[1], int(n.split("_")[2][3:]), float(n.split("_")[3][1:])) for t, n in nameB.items()}
     embs = {v: C.embed(d.image.tolist(), v) for v in ("tablet", "crop")}
     resB, predsB = C.final_test_emb(d, embs, cfgB)          # kilit yoksa çalışır, yazmaz
     resA, predsA = M.final_test(d, feats, chosenA)          # değerlendirir ve kilidi yazar
     resA["model"] = "A (geometrik özellik)"; resB["model"] = "B (CNN gömme)"
     res = pd.concat([resA, resB]); _save(res, "final_test_results.csv")
-    (META / "final_test_predictions.json").write_text(json.dumps({"A": predsA, "B": predsB}, ensure_ascii=False), encoding="utf-8")
+    out_path("metadata/final_test_predictions.json").write_text(json.dumps({"A": predsA, "B": predsB}, ensure_ascii=False), encoding="utf-8")
     return res
 
 

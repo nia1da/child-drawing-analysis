@@ -6,7 +6,7 @@ ve `processed/images/_contact_sheet.png` (hepsi yerel, git dışı). Bütün ver
 import numpy as np
 import pandas as pd
 
-from .io import ROOT, SVC_DIR
+from .io import SVC_DIR, find, out_path
 from .labels import usable_participants
 from .render import render_svc
 
@@ -50,9 +50,9 @@ def main(out_dir=None):
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    inv = pd.read_csv(ROOT / "manifests" / "svc_inventory.csv", encoding="utf-8")
+    inv = pd.read_csv(find("manifests/svc_inventory.csv"), encoding="utf-8")
     t = build_table(inv, usable_participants())
-    out = out_dir or ROOT / "processed" / "images"
+    out = out_dir or out_path("processed/samples/.keep").parent
     out.mkdir(parents=True, exist_ok=True)
     rows, imgs = [], []
     for r, why in select_samples(t):
@@ -62,7 +62,7 @@ def main(out_dir=None):
         imgs.append((name, why, res.image))
         rows.append(dict(image=name, why=why, pid=r.pid, task=r.task, kind=r.kind, svc=r.path, px_per_mm=res.px_per_mm, width_px=res.image.width, height_px=res.image.height,
                          n_strokes=res.n_strokes, n_points=res.n_points, **{c: r[c] for c in LABEL_COLS if c in r.index}))
-    pd.DataFrame(rows).to_csv(ROOT / "manifests" / "samples.csv", index=False, encoding="utf-8", lineterminator="\n")
+    pd.DataFrame(rows).to_csv(out_path("manifests/samples.csv"), index=False, encoding="utf-8", lineterminator="\n")
     fig, axs = plt.subplots(8, 2, figsize=(16, 22))
     for a, (name, why, im) in zip(axs.ravel(), imgs):
         a.imshow(im, cmap="gray"); a.set_title(f"{name} | {why}", fontsize=7); a.axis("off")

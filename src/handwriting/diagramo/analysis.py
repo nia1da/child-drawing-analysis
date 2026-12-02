@@ -8,7 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 
-from .io import ROOT, SVC_DIR, read_svc
+from .io import SVC_DIR, pinned, read_svc, splits_path
 from .render import split_strokes
 
 TARGETS = ["layout", "letter", "alter"]
@@ -19,11 +19,11 @@ LAYOUT_ABS = ["left_margin_tb", "right_margin_tb", "top_margin_tb", "bottom_marg
 
 
 def load_table():
-    m = pd.read_csv(ROOT / "manifests" / "images.csv", encoding="utf-8")
-    ft = pd.read_csv(ROOT / "manifests" / "features_tablet.csv", encoding="utf-8").drop(columns=["ok"], errors="ignore")
-    fc = pd.read_csv(ROOT / "manifests" / "features_crop.csv", encoding="utf-8").drop(columns=["ok"], errors="ignore")
+    m = pd.read_csv(pinned("manifests/images.csv"), encoding="utf-8")
+    ft = pd.read_csv(pinned("manifests/features_tablet.csv"), encoding="utf-8").drop(columns=["ok"], errors="ignore")
+    fc = pd.read_csv(pinned("manifests/features_crop.csv"), encoding="utf-8").drop(columns=["ok"], errors="ignore")
     fc = fc.add_prefix("crop_").rename(columns={"crop_image": "image"})
-    sp = pd.read_csv(ROOT / "manifests" / "splits.csv", encoding="utf-8")[["pid", "bolum"]]
+    sp = pd.read_csv(splits_path(), encoding="utf-8")[["pid", "bolum"]]
     d = m.merge(ft, on="image", how="left").merge(fc, on="image", how="left").merge(sp, on="pid", how="left")
     d["school"] = d.id_school_ppp.fillna("school_na")
     d["is_copy"] = (d.family == "copy").astype(int)
@@ -37,7 +37,7 @@ def feature_columns(d):
 
 
 def ft_cols(d):
-    base = pd.read_csv(ROOT / "manifests" / "features_tablet.csv", nrows=1, encoding="utf-8").columns
+    base = pd.read_csv(pinned("manifests/features_tablet.csv"), nrows=1, encoding="utf-8").columns
     return [c for c in base if c in d.columns and c != "ok"]
 
 

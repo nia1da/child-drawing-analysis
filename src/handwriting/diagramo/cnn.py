@@ -13,7 +13,7 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .io import ROOT
+from .io import out_path, pinned
 from .models import OrdinalLogit, metrics
 
 MEAN, STD = np.array([0.485, 0.456, 0.406], np.float32), np.array([0.229, 0.224, 0.225], np.float32)
@@ -21,7 +21,7 @@ MEAN, STD = np.array([0.485, 0.456, 0.406], np.float32), np.array([0.229, 0.224,
 
 def embed(names, variant="tablet", device=None, cache=True):
     """Her görüntü için 1024 boyutlu gömme (avg + max havuzlama). Önbellek: processed/embeddings_<variant>.npz (yerel)."""
-    f = ROOT / "processed" / f"embeddings_{variant}.npz"
+    f = pinned(f"processed/embeddings_{variant}.npz")
     if cache and f.exists():
         z = np.load(f, allow_pickle=True)
         if list(z["names"]) == list(names):
@@ -32,13 +32,13 @@ def embed(names, variant="tablet", device=None, cache=True):
     out = []
     with torch.no_grad():
         for n in names:
-            a = np.asarray(Image.open(ROOT / "processed" / "images" / variant / n).convert("L"), np.float32) / 255.0
+            a = np.asarray(Image.open(pinned("processed/images") / variant / n).convert("L"), np.float32) / 255.0
             x = (np.stack([a] * 3, 0) - MEAN[:, None, None]) / STD[:, None, None]
             fm = body(torch.from_numpy(x)[None].to(device))
             out.append(torch.cat([fm.mean((2, 3)), fm.amax((2, 3))], 1).cpu().numpy()[0])
     emb = np.vstack(out)
     if cache:
-        np.savez_compressed(f, emb=emb, names=np.array(list(names)))
+        np.savez_compressed(out_path(f"processed/embeddings_{variant}.npz"), emb=emb, names=np.array(list(names)))  # OUT'a yazar; sabit girdi DATA'daki dosyadır
     return emb
 
 
@@ -81,7 +81,8 @@ def development_table_emb(d, embs, targets=("layout", "letter", "alter"), k=5):
 def final_test_emb(d, embs, chosen):
     """Seçilen gömme yapılandırmaları train+val'de eğitilir, test'te bir kez değerlendirilir. Kilit varsa hata verir (kilidi `models.final_test` yazar; ikisi aynı olayda: önce bu, sonra o).
     chosen: {hedef: (variant, n_pca, C)}."""
-    from .models import LOCK, cluster_ci
+    from .models import LOCK, assert_test_closed, cluster_ci
+    assert_test_closed()
     if LOCK.exists():
         raise RuntimeError(f"Test kümesi zaten kullanıldı ({LOCK.name}); yeniden kullanım yalnız kullanıcı kararıyla.")
     dev_idx, te_idx = np.flatnonzero(d.bolum.isin(["train", "val"])), np.flatnonzero(d.bolum == "test")

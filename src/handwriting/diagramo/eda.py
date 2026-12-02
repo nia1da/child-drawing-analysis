@@ -8,7 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 import pandas as pd
 
-from .io import ROOT, SVC_DIR, parse_name, read_svc_bytes, svc_files, task_kind
+from .io import SVC_DIR, out_path, parse_name, read_svc_bytes, svc_files, task_kind
 
 
 def scan_svc(path):
@@ -39,7 +39,6 @@ def scan_all(workers=4):
 
 if __name__ == "__main__":
     df = scan_all()
-    out = ROOT / "manifests" / "svc_inventory.csv"
-    out.parent.mkdir(parents=True, exist_ok=True)
+    out = out_path("manifests/svc_inventory.csv")
     df.to_csv(out, index=False, encoding="utf-8", lineterminator="\n")
     print("dosya:", len(df), "| hata:", int(df.get("error", pd.Series(dtype=object)).notna().sum()), "| yazıldı:", out)

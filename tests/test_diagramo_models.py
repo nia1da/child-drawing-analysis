@@ -163,12 +163,21 @@ class TestSplitAndModels(unittest.TestCase):
         base = tab[(tab.config == "baseline_medyan") & (tab.hedef == "layout")].iloc[0]
         self.assertLess(base.cv_qwk, 0.2)
         chosen = M.choose(tab); self.assertNotEqual(chosen["layout"], "baseline_medyan")
-        with tempfile.TemporaryDirectory() as td, mock.patch.object(M, "LOCK", Path(td) / "lock.json"):
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(M, "LOCK", Path(td) / "lock.json"), mock.patch.object(M, "TEST_CLOSED", False):  # kilit mekaniği (K1 kapatması ayrı testte)
             res, preds = M.final_test(d, feats, chosen)
             self.assertEqual(set(res.hedef), set(A.TARGETS)); self.assertTrue((res.n == (d.bolum == "test").sum()).all())
             with self.assertRaises(RuntimeError):                                             # ikinci kullanım engellenir
                 M.final_test(d, feats, chosen)
             self.assertEqual(json.loads((Path(td) / "lock.json").read_text(encoding="utf-8"))["kullanildi"], True)
+
+    def test_test_set_closed_by_decision_k1(self):
+        """Karar K1 (2026-11-30): kilit dosyası olmasa ve force=True olsa bile test kümesi açılmaz."""
+        d = self.synthetic_table(); feats = ["f1", "f2", "f3"]
+        self.assertTrue(M.TEST_CLOSED)
+        with tempfile.TemporaryDirectory() as td, mock.patch.object(M, "LOCK", Path(td) / "lock.json"):
+            with self.assertRaises(RuntimeError):
+                M.final_test(d, feats, {"layout": "RF_tum"}, force=True)
+            self.assertFalse((Path(td) / "lock.json").exists())
 
     def test_occlusion_contributions_ranks_by_sensitivity(self):
         train = pd.DataFrame({"a": [0.0, 1.0, 2.0], "b": [5.0, 5.0, 5.0]})

@@ -12,7 +12,7 @@ import pandas as pd
 from . import analysis as A
 from . import models as M
 from .explain import annotate, occlusion_contributions
-from .io import ROOT
+from .io import find, out_path, pinned
 
 TAIL = 0.05
 MIN_GROUP = 100
@@ -54,7 +54,7 @@ def _pct(v, ref):
 
 
 def fit_all(d, feats, dev_table_path=None):
-    dev_table_path = dev_table_path or ROOT / "metadata" / "model_a_development.csv"
+    dev_table_path = dev_table_path or find("metadata/model_a_development.csv")
     chosen = M.choose(pd.read_csv(dev_table_path))
     cfgs = {c.name: c for c in M.CONFIGS}
     dev = d[d.bolum.isin(["train", "val"])]
@@ -69,8 +69,8 @@ def fit_all(d, feats, dev_table_path=None):
 
 
 def pick_examples(d, models, n=3):
-    """Test kümesinden örnekler: model tahminlerinin toplamına göre en düşük, ortada ve en yüksek (gerçek etiketlere bakılmaz)."""
-    te = d[(d.bolum == "test") & d.usable & ~d.flagged].copy()
+    """Val kümesinden örnekler (test kapalı, karar K1): model tahminlerinin toplamına göre en düşük, ortada ve en yüksek (gerçek etiketlere bakılmaz)."""
+    te = d[(d.bolum == "val") & d.usable & ~d.flagged].copy()
     te["pred_sum"] = sum(models[t]["predict"](te) for t in A.TARGETS)
     te = te.sort_values("pred_sum")
     idx = [0, len(te) // 2, len(te) - 1][:n]
@@ -102,7 +102,7 @@ def build_report(row, d, models, feats, out_dir, ppu=4.0):
     if row.stray_ink_frac > 0.02: rep["uyarilar"].append("Satır dışında mürekkep var (ek içerik/lekeler olabilir)")
     if row.thick_frac > 0.02: rep["uyarilar"].append("Belirgin kalın/üst üste binmiş mürekkep bölgeleri var (yoğun karalama olabilir)")
     out = out_dir / f"{row.image[:-4]}_bolgeler.png"
-    reg = annotate(ROOT / "processed" / "images" / "tablet" / row.image, out, ppu)
+    reg = annotate(pinned("processed/images") / "tablet" / row.image, out, ppu)
     rep["bolgeler"] = dict(gorsel=out.name, dalgali_satir=int(sum(l["flag"] for l in reg["lines"])), satir=len(reg["lines"]), kalin_bolge=len(reg["blobs"]), uzun_bilesen=len(reg["tall"]), satir_disi=len(reg["stray"]))
     return rep
 
@@ -136,7 +136,7 @@ def render_text(rep):
 def main(n=3):
     d = A.load_table(); feats = A.feature_columns(d)
     models = fit_all(d, feats)
-    out = ROOT / "reports"; out.mkdir(parents=True, exist_ok=True)
+    out = out_path("reports/.keep").parent
     reps = []
     for _, row in pick_examples(d, models, n).iterrows():
         rep = build_report(row, d, models, feats, out)
