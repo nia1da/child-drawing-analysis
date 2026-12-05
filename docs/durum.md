@@ -7,7 +7,7 @@ Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **Aşama 2 (parametreler ve normlar):** bitti. Bütün ölçümler, train normları (ölçüm sürümü 3), maske
   kontrolü, kalite kuralları (soluk renk, küçük grup, küçük çizim) tamam; metin rapor beşinci satırı "Çizgi miktarı" (2026-11-10).
 - **Aşama 3 (çizim yaşı ve görev uyumu):** görev uyumu ve mutlu–üzgün ayrışma raporda
-  (adım 1–5 bitti, `docs/plan_gorev_uyumu.md`); test metrikleri (adım 6) da bitti. Sınıf düzeyi tahmini henüz planlanmadı.
+  (adım 1–5 bitti, `docs/plan_gorev_uyumu.md`); test metrikleri (adım 6) da bitti. Sınıf düzeyi tahmini: aşağıdaki bölümde (kido-development, 2026-11-30 sonrası).
 
 ## Sınıf düzeyi tahmini (kido-development worktree, 2026-11-30)
 - Plan v3 onaylandı (`docs/plan_sinif_duzeyi.md`; kararlar `docs/kararlar.md` 2026-11-30). **A ve B (CPU) bitti**: `docs/sinif_duzeyi_ab.md`.
@@ -16,7 +16,8 @@ Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **D1 soft voting bitti (2026-12-02, yeni eğitim yok)**: `docs/sinif_duzeyi_d1.md`. D1a (C1+C2) ham MAE 1,063 vs C2 ham 1,068 (ΔMAE −0,004, GA −0,015/+0,007): anlamlı üstünlük yok; nötrde −0,023 (GA 0'ı içermiyor ama −0,03 eşiğinin altında). C2 ham'ın seviyeyi bilen medyana avantajı −0,0215, GA (−0,076; +0,038): sıfırdan ayırt edilemiyor. 3 seed planı (≈2,4 saat asgari) ve komşu-toleranslı ordinal araştırma planı (`docs/plan_komsu_tolerans.md`) hazırlandı (sonradan yapıldı, aşağıya bak).
 - **3 seed doğrulaması bitti (2026-12-03)**: `docs/sinif_duzeyi_seed.md` (ham; C1, C2, D1a; tohum 42/1/2). C2 ham MAE 1,070 ± 0,008 (C1 1,147 ± 0,011; D1a 1,059 ± 0,004). Kural 2.2: **C2, C1'in yerine geçer** (ΔMAE −0,077, her tohumda < 0); **D1a, C2'nin yerine geçmez** (−0,011 > −0,03 eşiği). Seviyeli avantaj −0,017, GA (−0,071; +0,043). İz-nötr için ek tohum yok.
 - **Komşu toleranslı deney bitti (eğitim 2026-12-02, değerlendirme 2026-12-05)**: `docs/sinif_duzeyi_komsu.md` (3 aday × 5 kat, tohum 42, ön kayıtlı kural `docs/plan_komsu_tolerans.md` bölüm 9; ön kayıt yazar beyanı, commit ile doğrulanamıyor). Hiçbir aday kural 2.2'yi geçmedi: e1s075 ΔMAE +0,011, e1s100 −0,001 (GA −0,019/+0,018), e2 +0,035 (anlamlı kötü). ≥3 sınıflık hata azalmadı (C2 %7,4; e1s100 %7,4; e2 %8,2). **C2 referans model olarak kalır; ek tohum doğrulaması planlanmadı.** Keşifsel: Gauss yumuşatma kalibrasyonu düzeltti (log-loss 2,11 → 1,68, ECE 0,22 → 0,04), MAE/±1/≥3 oranında anlamlı fark yok, QWK küçük ama anlamlı düştü.
-- **Sıradaki:** kullanıcı kararı. Test kontrolü (yalnız nihai seçimden sonra, tek sefer), kalibrasyon için sıcaklık ölçekleme (yeni eğitim gerekmez), rapor entegrasyonu henüz yok. Push/merge yapılmadı.
+- **Sıcaklık ölçekleme bitti (2026-12-05)**: `docs/sinif_duzeyi_sicaklik.md` (plan `docs/plan_sicaklik.md`). C2 ham tohum 42, ordinal (eşik lojiti / T), T yalnız diğer katlardan öğrenildi (çapraz-uydurma). T ≈ 1,63 (kat 1,58–1,65). ECE 0,218 → 0,101, NLL 2,111 → 1,951, Brier 0,862 → 0,808 (GA'lar 0'ın altında, tohum 1 ve 2 tutarlı); MAE/QWK/±1 tasarım gereği aynı. Ordinal ±1 kütlesi ECE 0,160 → 0,027, %80 aralık kapsaması 0,669 → 0,835 (ort. genişlik 3,7 sınıf). Sınıf olasılıkları hâlâ tam kalibre değil (ECE 0,10): raporda aralık + güven bandı önerildi, tek tek olasılık değil.
+- **Sıradaki:** kullanıcı kararı. Rapor entegrasyonu (`sinif_tahmini`, aralık + güven bandı; T tüm veriyle eğitilmiş nihai modelde yeniden öğrenilmeli), test çöküş kontrolü (yalnız nihai seçimden sonra, tek sefer). Yeni eğitim gerekmiyor.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
