@@ -231,3 +231,29 @@ class SeedRuleTests(unittest.TestCase):
         r = rule(self.y, self.groups, self.bad, self.bad, "a", "b")
         self.assertFalse(r["KARAR_gecer"])
         self.assertEqual(r["ort_dMAE"], 0)
+
+
+class NeighborLossTests(unittest.TestCase):
+    def test_gaussian_targets_and_losses(self):
+        import torch
+        from src.grade.cnn import gaussian_targets, loss_for, square_cdf_loss, to_proba
+        y = torch.tensor([0, 3, 7])
+        for sigma in (0.75, 1.0):
+            q = gaussian_targets(y, sigma)
+            self.assertTrue(torch.allclose(q.sum(1), torch.ones(3), atol=1e-6))
+            self.assertTrue((q.argmax(1) == y).all())
+            self.assertGreater(q[1, 2].item(), q[1, 0].item())  # komşu sınıf uzak sınıftan daha yüksek hedef
+        logits = torch.randn(3, 8)
+        for h in ("c1", "e1s075", "e1s100", "e2"):
+            self.assertTrue(torch.isfinite(loss_for(h, logits, y)))
+            self.assertTrue(torch.allclose(to_proba(h, logits).sum(1), torch.ones(3), atol=1e-5))
+
+    def test_square_cdf_penalizes_distance(self):
+        import torch
+        from src.grade.cnn import square_cdf_loss
+        y = torch.tensor([3])
+        near = torch.full((1, 8), -20.0); near[0, 4] = 20.0   # 1 sınıf uzak
+        far = torch.full((1, 8), -20.0); far[0, 7] = 20.0     # 4 sınıf uzak
+        right = torch.full((1, 8), -20.0); right[0, 3] = 20.0
+        self.assertLess(square_cdf_loss(right, y, lam=0).item(), 1e-6)
+        self.assertLess(square_cdf_loss(near, y, lam=0).item(), square_cdf_loss(far, y, lam=0).item())

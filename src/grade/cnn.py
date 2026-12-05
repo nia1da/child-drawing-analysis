@@ -36,7 +36,11 @@ from .paths import image_path, out_path
 
 SIZE, EPOCHS, LR, WD, BATCH, ACCUM, SEED, SMOOTHING = 320, 6, 1e-4, 1e-4, 16, 2, 42, 0.1
 INPUTS = ("ham", "notr")
-HEADS = ("c1", "c2")
+HEADS = ("c1", "c2")  # C aşaması (report_c bunları bekler)
+NEIGHBOR_HEADS = ("e1s075", "e1s100", "e2")  # komşu toleranslı ek deney (docs/plan_komsu_tolerans.md bölüm 9)
+ALL_HEADS = HEADS + NEIGHBOR_HEADS
+GAUSS_SIGMA = {"e1s075": 0.75, "e1s100": 1.0}
+E2_LAMBDA = 0.1
 FOLD_COLUMN = "kat_sube_s42"
 MAX_BUSY_VRAM_MB = 3000  # eğitim başlamadan GPU'da bundan fazla bellek kullanılıyorsa dur (başka bir iş çalışıyor olabilir)
 
@@ -78,14 +82,14 @@ def transforms_for(size=SIZE):
 
 def build_model(head):
     m = models.convnext_tiny(weights="DEFAULT")
-    out = K if head == "c1" else K - 1
+    out = K - 1 if head == "c2" else K
     m.classifier[2] = nn.Linear(m.classifier[2].in_features, out)
     return m
 
 
 def to_proba(head, logits):
     """Lojit (n, K) ya da (n, K-1) -> sınıf olasılıkları (n, K)."""
-    if head == "c1":
+    if head != "c2":  # c1 ve komşu toleranslı başlar: 8 lojit softmax
         return torch.softmax(logits, 1)
     gt = torch.ones(len(logits), K + 1, device=logits.device)  # gt[:, k] = P(y > k)
     gt[:, K] = 0
@@ -94,9 +98,29 @@ def to_proba(head, logits):
     return gt[:, :-1] - gt[:, 1:]
 
 
+def gaussian_targets(y, sigma):
+    """Sınıf indeksi y (0..K-1) için Gauss yumuşatılmış hedef dağılımı (yalnız eğitim hedefi; etiket değişmez)."""
+    k = torch.arange(K, device=y.device).unsqueeze(0).float()
+    q = torch.exp(-((k - y.unsqueeze(1).float()) ** 2) / (2 * sigma ** 2))
+    return q / q.sum(1, keepdim=True)
+
+
+def square_cdf_loss(logits, y, lam=E2_LAMBDA):
+    """Kare-CDF (EMD tipi) kaybı + lam * CE(one-hot): sınıf mesafesi ceza olarak kareyle artar."""
+    p = torch.softmax(logits, 1)
+    cdf_p = torch.cumsum(p, 1)[:, :-1]
+    cdf_y = (y.unsqueeze(1) <= torch.arange(K - 1, device=y.device).unsqueeze(0)).float()
+    return ((cdf_p - cdf_y) ** 2).sum(1).mean() + lam * nn.functional.cross_entropy(logits, y)
+
+
 def loss_for(head, logits, y):
     if head == "c1":
         return nn.functional.cross_entropy(logits, y, label_smoothing=SMOOTHING)
+    if head in GAUSS_SIGMA:
+        q = gaussian_targets(y, GAUSS_SIGMA[head])
+        return -(q * torch.log_softmax(logits, 1)).sum(1).mean()
+    if head == "e2":
+        return square_cdf_loss(logits, y)
     target = (y.unsqueeze(1) > torch.arange(K - 1, device=y.device).unsqueeze(0)).float()  # y(0..7) > k-1 (k = 1..7)
     return nn.functional.binary_cross_entropy_with_logits(logits, target)
 
@@ -204,12 +228,12 @@ if __name__ == "__main__":
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--fold", type=int)
     ap.add_argument("--input", choices=INPUTS)
-    ap.add_argument("--head", choices=HEADS)
+    ap.add_argument("--head", choices=ALL_HEADS)
     ap.add_argument("--workers", type=int, default=2)
     ap.add_argument("--seed", type=int, default=SEED)
     ap.add_argument("--seeds", type=int, nargs="+", help="--all ile: eğitim tohumları (varsayılan 42)")
     ap.add_argument("--inputs", nargs="+", choices=INPUTS, help="--all ile: girdi türleri (varsayılan ikisi)")
-    ap.add_argument("--heads", nargs="+", choices=HEADS, help="--all ile: başlar (varsayılan ikisi)")
+    ap.add_argument("--heads", nargs="+", choices=ALL_HEADS, help="--all ile: başlar (varsayılan ikisi)")
     a = ap.parse_args()
     if a.all:
         run_all(a.workers, tuple(a.seeds or (SEED,)), tuple(a.inputs or INPUTS), tuple(a.heads or HEADS))
