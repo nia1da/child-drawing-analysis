@@ -294,6 +294,8 @@ def _predict(image_path, device, small_drawing, ckpt):
     try:
         img = Image.open(image_path)
         img.load()
+    except FileNotFoundError:
+        return GradeUnavailable("goruntu_yok")
     except Exception:
         return GradeUnavailable("bozuk_goruntu")
     cfg = load_config()

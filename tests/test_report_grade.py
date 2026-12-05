@@ -145,6 +145,13 @@ class ErrorIsolationTests(unittest.TestCase):
                 F._MODEL_CACHE.clear()
                 self.assert_failed_but_report_ok("model_yok")
 
+    def test_missing_and_corrupt_image_reasons(self):
+        with tempfile.TemporaryDirectory() as d:
+            bad = os.path.join(d, "bozuk.png")
+            Path(bad).write_bytes(b"yok")
+            self.assertEqual(F.predict_grade(os.path.join(d, "x.png")), F.GradeUnavailable("goruntu_yok"))
+            self.assertEqual(F.predict_grade(bad), F.GradeUnavailable("bozuk_goruntu"))
+
     def test_predict_grade_never_raises(self):
         with mock.patch.object(F, "_predict", side_effect=ValueError("x")):
             self.assertIsInstance(F.predict_grade("x.png"), F.GradeUnavailable)
