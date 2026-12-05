@@ -1,0 +1,13 @@
+Çizim ölçümleri: golden.png
+Karşılaştırma grubu: 3. sınıf, "mutlu" görevi (KIDO train, 200 çizim)
+
+  Doluluk oranı        0,500   akranlarının 99. yüzdelik diliminin üstünde  ⚠
+  Farklı renk sayısı       0   akranlarının 1. yüzdelik diliminin altında  ⚠
+  Renklilik              0,0   akranlarının 1. yüzdelik diliminin altında  ⚠
+  Koyu ton oranı       1,000   akranlarının 99. yüzdelik diliminin üstünde  ⚠
+  Çizgi miktarı          104   akranlarının 1. yüzdelik diliminin altında  ⚠
+
+Not: Çizgi miktarı, çizgilerin toplam uzunluğudur; boyanmış alanlar çizgi sayılmaz.
+⚠ Karşılaştırma grubunun %5'inden azı bu kadar düşük ya da yüksek bir değere sahip (%5–95 aralığının dışında).
+
+Bu rapor çizimi betimler ve akranlarıyla karşılaştırır; tanı ya da yorum içermez. Yorum uzmana aittir.

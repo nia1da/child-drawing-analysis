@@ -1,0 +1,244 @@
+{
+  "modul": "cizim",
+  "surum": 3,
+  "kaynak": {
+    "dosya": "golden.png"
+  },
+  "karsilastirma_grubu": {
+    "sinif": 3,
+    "gorev": "mutlu",
+    "n": 200,
+    "kaynak": "KIDO train",
+    "kucuk": false
+  },
+  "normda_mi": false,
+  "olcumler": [
+    {
+      "kimlik": "doluluk_orani",
+      "grup": "Kompozisyon",
+      "ad": "Doluluk oranı",
+      "deger": 0.5,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "agirlik_merkezi_x",
+      "grup": "Kompozisyon",
+      "ad": "Ağırlık merkezi (x)",
+      "deger": 0.25,
+      "yuzdelik": 24.5,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "agirlik_merkezi_y",
+      "grup": "Kompozisyon",
+      "ad": "Ağırlık merkezi (y)",
+      "deger": 0.5,
+      "yuzdelik": 45.5,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "kapsayan_kutu_orani",
+      "grup": "Kompozisyon",
+      "ad": "Kapsayan kutu oranı",
+      "deger": 0.5,
+      "yuzdelik": 54.5,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "doluluk_ust_sol",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (üst sol)",
+      "deger": 1.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "doluluk_ust_orta",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (üst orta)",
+      "deger": 0.5,
+      "yuzdelik": 51.5,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "doluluk_ust_sag",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (üst sağ)",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "doluluk_orta_sol",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (orta sol)",
+      "deger": 1.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "doluluk_merkez",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (merkez)",
+      "deger": 0.5,
+      "yuzdelik": 53.5,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "doluluk_orta_sag",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (orta sağ)",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "doluluk_alt_sol",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (alt sol)",
+      "deger": 1.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "doluluk_alt_orta",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (alt orta)",
+      "deger": 0.5,
+      "yuzdelik": 53.0,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "doluluk_alt_sag",
+      "grup": "Kompozisyon",
+      "ad": "Bölge doluluğu (alt sağ)",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "renk_sayisi",
+      "grup": "Renk",
+      "ad": "Farklı renk sayısı",
+      "deger": 0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "renk_entropisi",
+      "grup": "Renk",
+      "ad": "Renk entropisi",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "ortalama_doygunluk",
+      "grup": "Renk",
+      "ad": "Ortalama doygunluk",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "koyu_ton_orani",
+      "grup": "Renk",
+      "ad": "Koyu ton oranı",
+      "deger": 1.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "sicak_ton_payi",
+      "grup": "Renk",
+      "ad": "Sıcak ton payı",
+      "deger": null,
+      "yuzdelik": null,
+      "aralik_disi": null
+    },
+    {
+      "kimlik": "renklilik_cizim",
+      "grup": "Renk",
+      "ad": "Renklilik (Hasler–Süsstrunk, çizim pikselleri)",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "renklilik",
+      "grup": "Renk",
+      "ad": "Renklilik (Hasler–Süsstrunk, sayfa)",
+      "deger": 0.0,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "boyama_orani",
+      "grup": "Renk",
+      "ad": "Boyama oranı",
+      "deger": 1.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "kenar_yogunlugu_cizim",
+      "grup": "Çizgi ve yapı",
+      "ad": "Kenar yoğunluğu (çizim pikseli başına)",
+      "deger": 0.0079,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "kenar_yogunlugu",
+      "grup": "Çizgi ve yapı",
+      "ad": "Kenar yoğunluğu (sayfa)",
+      "deger": 0.0039,
+      "yuzdelik": 2.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "cizgi_uzunlugu",
+      "grup": "Çizgi ve yapı",
+      "ad": "Toplam çizgi uzunluğu",
+      "deger": 104,
+      "yuzdelik": 0.0,
+      "aralik_disi": "alt"
+    },
+    {
+      "kimlik": "cizgi_kalinligi",
+      "grup": "Çizgi ve yapı",
+      "ad": "Ortalama çizgi kalınlığı",
+      "deger": 253.0,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    },
+    {
+      "kimlik": "bilesen_sayisi",
+      "grup": "Çizgi ve yapı",
+      "ad": "Bağlı bileşen sayısı",
+      "deger": 1,
+      "yuzdelik": 100.0,
+      "aralik_disi": "ust"
+    }
+  ],
+  "kalite": [
+    {
+      "kimlik": "soluk_renk",
+      "deger": 0.0,
+      "esik": 0.0015,
+      "bayrak": false,
+      "mesaj": null,
+      "etkilenen": []
+    },
+    {
+      "kimlik": "kucuk_cizim",
+      "deger": 0.5,
+      "esik": 0.03,
+      "bayrak": false,
+      "mesaj": null,
+      "etkilenen": []
+    }
+  ],
+  "not": "Bu rapor çizimi betimler ve akranlarıyla karşılaştırır; tanı ya da yorum içermez. Yorum uzmana aittir."
+}
