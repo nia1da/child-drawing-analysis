@@ -25,6 +25,7 @@ from .calibrate import central_interval, ece, scale, within1_mass
 from .data import load_all, load_pool
 from .metrics import K, confusion, median_class, qwk_from_confusion
 from .paths import IMAGES, OUT, REPO, image_path
+from .presentation import FIXED_NOTE, FORBIDDEN, LIMITS, forbidden_hits, section_text  # noqa: F401  (yeniden dışa aktarım)
 
 FINAL_DOC = REPO / "docs" / "final_model"
 CONFIG_PATH = FINAL_DOC / "final_config.json"
@@ -38,16 +39,6 @@ TEST_MARK = "[SINIF-TEST-KULLANILDI]"  # docs/kararlar.md'de varsa --test-once �
 MIN_FILL = 0.03  # src.report.MIN_FILL ile aynı (testle denetlenir)
 TRAIN_N = 9228
 SENSITIVITY_SAMPLE = 200
-FORBIDDEN = [r"gelişim\w*", r"\byaş\w*", r"gerilik\w*", r"\bgeri\b", r"\bileri\b", r"risk\w*", r"anormal\w*", r"normal dışı",
-             r"\btanı\w*", r"belirti\w*", "⚠"]
-FIXED_NOTE = ("Bu satır yalnız çizimin görsel örüntü benzerliğini gösterir; başka bir anlam taşımaz. Tahmin ve akran yüzdelikleri aynı "
-              "ölçümlere dayanır, birbirinin bağımsız kanıtı değildir. Model kâğıt/tarama gibi çizim dışı izlerden de etkilenmiş olabilir.")
-LIMITS = ["tahmin ve akran yüzdelikleri aynı ölçümlere dayanır (bağımsız kanıt değil)",
-          "model KIDO okul taramalarıyla (512 x 362) eğitildi; başka kaynaklı görüntüler dağılım dışıdır ve bant bunu yakalamaz",
-          "bant eşikleri keşifsel; kalibrasyon yaklaşık (en yüksek sınıf olasılığı tam kalibre değil)",
-          "model kâğıt/kenar/tarama gibi çizim dışı izlerden de etkilenmiş olabilir"]
-
-
 SEED_SUMMARY = OUT / "sonuc_S_ozet.csv"  # 3 tohum doğrulaması özeti (src.grade.seeds; C2 ham, tohum 42/1/2)
 
 
@@ -218,38 +209,122 @@ def describe(p_raw, cfg, quality=None, model_info=None):
         quality=quality, model=model_info or {})
 
 
-def predict_grade(image_path, *, device="auto"):
-    """Tek çizim -> GradePrediction | GradeUnavailable. Kayıtlı sınıfı BİLMEZ; dosya adından bir şey okumaz.
-    device="auto": CUDA varsa GPU (değerlendirmeler fp16 GPU yolunda yapıldı; CPU fp32 medyan sınıfta ≈ %1,5 ayrışır)."""
-    from PIL import Image
-    if device == "auto":
-        import torch
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+ENV_CKPT = "CIZIM_SINIF_MODEL"
+CKPT_NAME = "sinif_c2_ham_s42_full.pt"
+
+
+def resolve_checkpoint():
+    """Checkpoint yolu: ortam değişkeni -> Drive/Colab kökü (PATHS['root']) -> yerel çıktı. Bulunamazsa yerel yol (yok hatası verir)."""
+    import os
+    cands = []
+    if os.environ.get(ENV_CKPT):
+        cands.append(Path(os.environ[ENV_CKPT]))
     try:
-        cfg = load_config()
-        model = load_model(device)
+        from src.config import PATHS
+        cands.append(Path(PATHS["root"]) / CKPT_NAME)
+    except Exception:
+        pass
+    cands.append(CKPT_PATH)
+    for c in cands:
+        if c.exists():
+            return c
+    return CKPT_PATH
+
+
+def config_hashes(path=None):
+    """Yapılandırma dosyasının kabul edilen SHA-256 değerleri: LF ve CRLF satır sonlu hali (manifest Windows'ta CRLF'li dosyadan, git LF'li
+    dosyadan üretilir; ikisi de aynı içeriktir)."""
+    data = _lf(Path(path or CONFIG_PATH).read_bytes())
+    return {hashlib.sha256(data).hexdigest(), hashlib.sha256(data.replace(b"\n", b"\r\n")).hexdigest()}
+
+
+def _lf(data):
+    return data.replace(b"\r\n", b"\n")
+
+
+def config_hash(path=None):
+    return hashlib.sha256(_lf(Path(path or CONFIG_PATH).read_bytes())).hexdigest()
+
+
+_POOL_FILES = []
+
+
+def in_training_pool(filename):
+    """Dosya adı nihai modelin eğitim havuzunda (train+val) mı; kayıtlı sınıfa/göreve bakmaz. Metadata yoksa None."""
+    try:
+        if not _POOL_FILES:
+            _POOL_FILES.append(set(load_pool().dosya))
+        return filename in _POOL_FILES[0]
+    except Exception:
+        return None
+
+
+def _load_checked(device, ckpt):
+    """-> (model, manifest) ya da GradeUnavailable. Hata nedenleri ayrı kodlar."""
+    try:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return GradeUnavailable("model_yok")
+    if manifest.get("config_sha256") and manifest["config_sha256"] not in config_hashes():
+        return GradeUnavailable("yapilandirma_degismis")
+    try:
+        return load_model(device, ckpt), manifest
     except FileNotFoundError:
         return GradeUnavailable("model_yok")
     except ValueError:
         return GradeUnavailable("hash_uyusmuyor")
+
+
+def predict_grade(image_path, *, device="auto", small_drawing=None, ckpt=None):
+    """Tek çizim -> GradePrediction | GradeUnavailable. Kayıtlı sınıfı BİLMEZ; dosya adından bir şey okumaz.
+    device="auto": CUDA varsa GPU (değerlendirmeler fp16 GPU yolunda yapıldı; CPU fp32 farkları docs/sinif_duzeyi_nihai.md).
+    small_drawing: çağıran (rapor) doluluk ölçümünü zaten yaptıysa verir; None ise burada ölçülür. Hiçbir koşulda istisna fırlatmaz."""
+    try:
+        return _predict(image_path, device, small_drawing, ckpt)
+    except Exception as e:
+        return GradeUnavailable(f"{type(e).__name__}: {e}")
+
+
+def _predict(image_path, device, small_drawing, ckpt):
+    from PIL import Image
+    import torch
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    ckpt = ckpt or resolve_checkpoint()
     try:
         img = Image.open(image_path)
         img.load()
     except Exception:
         return GradeUnavailable("bozuk_goruntu")
-    quality = {"kucuk_cizim": False, "olcum_surumu": None, "boyut_notu": None}
+    cfg = load_config()
+    loaded = _load_checked(device, ckpt)
+    if isinstance(loaded, GradeUnavailable):
+        return loaded
+    model, manifest = loaded
+    quality = {"boyut_notu": None, "cihaz": device}
     if img.size != (512, 362):
         quality["boyut_notu"] = f"görüntü boyutu {img.size[0]}x{img.size[1]}; model 512x362 ile eğitildi"
+    if small_drawing is None:
+        try:
+            from src.measurements.metrics import measure
+            small_drawing = bool(measure(image_path)["doluluk_orani"] < MIN_FILL)
+        except Exception:
+            small_drawing = False
+            quality["olcum_notu"] = "doluluk ölçülemedi"
+    quality["kucuk_cizim"] = bool(small_drawing)
     try:
-        from src.measurements.metrics import MEASUREMENT_VERSION, measure
-        quality["kucuk_cizim"] = bool(measure(image_path)["doluluk_orani"] < MIN_FILL)
-        quality["olcum_surumu"] = MEASUREMENT_VERSION
-    except Exception:
-        quality["olcum_notu"] = "doluluk ölçülemedi"
-    p = predict_probs(model, [img], device)[0]
-    info = {"surum": cfg["surum"], "checkpoint_sha256": manifest["checkpoint_sha256"],
-            "config_sha256": sha256_file(CONFIG_PATH)}
+        p = predict_probs(loaded[0], [img], device)[0]
+    except RuntimeError as e:
+        if device != "cuda":
+            raise
+        print(f"Uyarı: GPU çıkarımı başarısız ({e}); CPU'ya düşülüyor")
+        device = "cpu"
+        quality["cihaz"] = "cpu"
+        loaded = _load_checked("cpu", ckpt)
+        if isinstance(loaded, GradeUnavailable):
+            return loaded
+        p = predict_probs(loaded[0], [img], "cpu")[0]
+    info = {"surum": cfg["surum"], "checkpoint_sha256": manifest["checkpoint_sha256"], "config_sha256": config_hash()}
     return describe(p, cfg, quality, info)
 
 
@@ -263,26 +338,17 @@ def to_json(result):
     return {"durum": "ok", **d, "sinirlamalar": LIMITS}
 
 
-def to_text(result):
-    if isinstance(result, GradeUnavailable):
-        return "Sınıf düzeyi benzerliği: çalışmadı."
-    names = {"yuksek": "yüksek", "orta": "orta", "dusuk": "düşük"}
-    lo, hi = result.interval80
-    span = f"{lo}. sınıf" if lo == hi else f"{lo}–{hi}. sınıf"
-    lines = [f"Sınıf düzeyi benzerliği (yardımcı bilgi): çizimin ölçüm örüntüsü tipik olarak {result.median_grade}. sınıf çizimlerine "
-             f"benziyor (%80 aralık: {span}; tahmin kararlılığı: {names[result.stability_band]}, ±1 kütlesi %{round(100 * result.within1_mass)})."]
-    if result.quality.get("kucuk_cizim"):
-        lines.append("Çizim küçük; bu tahmin güvenilir değil.")
-    elif result.stability_band == "dusuk":
-        lines.append("Aralık geniş; bu çizim için tahmin kararlılığı düşük.")
-    if result.quality.get("boyut_notu"):
-        lines.append("Not: " + result.quality["boyut_notu"] + ".")
-    lines.append(FIXED_NOTE)
-    return "\n".join(lines)
+def to_section(result):
+    """Rapor JSON bölümü (`sinif_tahmini`): durum adları rapor kuralına uyar ("tamam" | "çalışmadı"; task_fit.failed_section gibi)."""
+    j = to_json(result)
+    if j["durum"] != "ok":
+        return {"durum": "çalışmadı", "neden": j["neden"], "model": "sinif-c2-ham-v1", "notlar": [], "sinirlamalar": []}
+    return {**j, "durum": "tamam"}
 
 
-def forbidden_hits(text):
-    return [pat for pat in FORBIDDEN if re.search(pat, text, flags=re.IGNORECASE)]
+def to_text(result, small_drawing=None):
+    sec = to_section(result)
+    return section_text(sec, small_drawing=bool(sec.get("quality", {}).get("kucuk_cizim")) if small_drawing is None else small_drawing)
 
 
 # ---------- eğitim ----------

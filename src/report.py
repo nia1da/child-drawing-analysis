@@ -92,11 +92,14 @@ def small_drawing_table(norms, candidates=SMALL_DRAWING_CANDIDATES):
     return pd.DataFrame(rows)
 
 
-def build_report(path, grade=None, emotion=None, norms=None, model_norms=None, p_sad=None):
+def build_report(path, grade=None, emotion=None, norms=None, model_norms=None, p_sad=None, *, sinif_tahmini=False):
     """Ortak JSON formatındaki rapor sözlüğü. grade/emotion verilmezse KIDO dosya adından okunur.
 
     model_norms verilirse `model_olcumleri` bölümü eklenir (p_sad verilmezse model çalıştırılır; hata olursa
-    bölüm "çalışmadı" olur, ölçümler etkilenmez)."""
+    bölüm "çalışmadı" olur, ölçümler etkilenmez).
+
+    sinif_tahmini=True ise `sinif_tahmini` bölümü eklenir (görüntüden sınıf düzeyi benzerliği; docs/plan_rapor_entegrasyonu.md).
+    Kayıtlı sınıf ve görev tahmine geçirilmez; akran karşılaştırması yalnız kayıtlı sınıfladır."""
     name = os.path.basename(path)
     grade = grade if grade is not None else grade_from_filename(name)
     emotion = emotion or task_from_filename(name)
@@ -134,8 +137,27 @@ def build_report(path, grade=None, emotion=None, norms=None, model_norms=None, p
     }
     if model_norms is not None:
         report["model_olcumleri"] = model_part(path, grade, emotion, model_norms, p_sad)
+    if sinif_tahmini:
+        report["sinif_tahmini"] = grade_part(path, bool(tiny), bool(report["normda_mi"]))
     report["not"] = NOTE
     return report
+
+
+def grade_part(path, small_drawing, in_pool=False):
+    """Sınıf düzeyi benzerliği bölümü. Kayıtlı sınıf BİLİNMEZ (parametre yok). Her hata bölümü "çalışmadı" yapar, rapor sürer.
+    Modül tembel içe aktarılır: torch/src.grade/git olmadan report.py yine yüklenir."""
+    try:
+        from .grade import final
+        sec = final.to_section(final.predict_grade(path, small_drawing=small_drawing))
+        if sec.get("durum") == "tamam":
+            member = final.in_training_pool(os.path.basename(path))  # train+val; kayıtlı sınıftan bağımsız
+            sec["quality"]["egitim_havuzunda"] = bool(in_pool if member is None else member)
+        return sec
+    except BaseException as e:  # ImportError/ModuleNotFoundError, paths.py yan etkileri, torch/CUDA hataları
+        if isinstance(e, (KeyboardInterrupt, SystemExit)):
+            raise
+        reason = "bagimlilik_yok" if isinstance(e, ImportError) else f"{type(e).__name__}: {e}"
+        return {"durum": "çalışmadı", "neden": reason, "model": "sinif-c2-ham-v1", "notlar": [], "sinirlamalar": []}
 
 
 def model_part(path, grade, emotion, model_norms, p_sad=None):
@@ -236,6 +258,14 @@ def format_text(report):
     lines += ([""] + notes if notes else [])
     if "model_olcumleri" in report:
         lines += [""] + model_lines(report["model_olcumleri"])
+    if "sinif_tahmini" in report:
+        try:
+            from .grade.presentation import section_text  # torch gerektirmez
+            block = section_text(report["sinif_tahmini"], small_drawing=tiny["bayrak"])
+        except Exception:  # src.grade yüklenemiyorsa metin yolu da çökmesin
+            s = report["sinif_tahmini"]
+            block = f"Sınıf düzeyi benzerliği: çalışmadı ({s.get('neden', 'bilinmiyor')})."
+        lines += ["", block]
     lines += ["", report["not"]]
     return "\n".join(lines)
 
@@ -278,7 +308,7 @@ def save_pair(pair, out_dir):
     return f"{out_dir}/{stem}.json", f"{out_dir}/{stem}.txt"
 
 
-if __name__ == "__main__":
+def main(argv=None):
     p = argparse.ArgumentParser(description="Çizim için betimleyici rapor")
     p.add_argument("paths", nargs="*", help="görüntü yolu; iki yol: mutlu çizim, üzgün çizim (aynı çocuk)")
     p.add_argument("--grade", type=int, choices=range(1, 9), help="sınıf düzeyi (KIDO dosya adında yoksa)")
@@ -286,7 +316,9 @@ if __name__ == "__main__":
     p.add_argument("--out", default=f"{PATHS['output']}/raporlar")
     p.add_argument("--small-drawing-table", action="store_true",
                    help="küçük çizim kümesinin tablosunu train normlarından hesapla (rapor üretmez)")
-    a = p.parse_args()
+    p.add_argument("--sinif-tahmini", action="store_true",
+                   help="tek görüntülü raporda sınıf düzeyi benzerliği bölümünü ekle (varsayılan kapalı)")
+    a = p.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # ⚠ Windows konsolunun cp1254'ünde yok
     if a.small_drawing_table:
@@ -295,7 +327,9 @@ if __name__ == "__main__":
         rule = set(table.olcum[table.karar == "kümede"])
         print("\nSMALL_DRAWING_MEASURES kuralla " + ("aynı." if rule == SMALL_DRAWING_MEASURES
                                                        else f"FARKLI, kural: {sorted(rule)}"))
-        sys.exit()
+        return
+    if a.sinif_tahmini and len(a.paths) == 2:
+        print("Not: iki görüntülü çağrıda sınıf düzeyi benzerliği bölümü eklenmez.")
     if not 1 <= len(a.paths) <= 2:
         p.error("bir ya da iki görüntü yolu gerekli")
     try:
@@ -307,7 +341,8 @@ if __name__ == "__main__":
         if a.grade or a.task:
             p.error("iki görüntüde --grade / --task kullanılmaz (KIDO dosya adlarından okunur)")
     for path in a.paths:
-        r = build_report(path, a.grade, TASK_ARGS.get(a.task), model_norms=model_norms)
+        r = build_report(path, a.grade, TASK_ARGS.get(a.task), model_norms=model_norms,
+                         sinif_tahmini=a.sinif_tahmini and len(a.paths) == 1)
         paths = save(r, a.out)
         print(format_text(r))
         print(f"\nKaydedildi: {paths[0]}, {paths[1]}\n")
@@ -316,3 +351,7 @@ if __name__ == "__main__":
         paths = save_pair(pair, a.out)
         print(format_pair_text(pair))
         print(f"\nKaydedildi: {paths[0]}, {paths[1]}")
+
+
+if __name__ == "__main__":
+    main()

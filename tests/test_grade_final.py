@@ -26,7 +26,7 @@ class DescribeTests(unittest.TestCase):
         names = {f.name for f in dataclasses.fields(pred)}
         self.assertFalse(any("regist" in n or "kayit" in n for n in names))
         self.assertNotIn("kayitli", json.dumps(F.to_json(pred), ensure_ascii=False).lower())
-        self.assertNotIn("kayıtlı", F.to_text(pred).lower())
+        self.assertNotIn("kayıtlı", F.to_text(pred).replace(F.FIXED_NOTE, "").lower())  # kayıtlı sınıf yalnız sabit notta anılır
         self.assertNotIn("registered", " ".join(F.predict_grade.__code__.co_varnames))
 
     def test_interval_and_band_logic(self):
