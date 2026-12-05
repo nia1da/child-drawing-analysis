@@ -1,7 +1,7 @@
-# Ek araştırma planı: komşu sınıflara toleranslı ordinal eğitim (YALNIZ PLAN; eğitim başlatılmadı)
+# Ek araştırma planı: komşu sınıflara toleranslı ordinal eğitim (TAMAMLANDI; sonuç `docs/sinif_duzeyi_komsu.md`: iyileşme kanıtlanmadı)
 
 Tarih: 2026-12-02. Kaynak: kullanıcı notu ("sınıf düzeyleri kesin görsel sınırlarla ayrılmıyor; 2. sınıfı 3 sanmak 8 sanmak kadar ağır olmamalı").
-Zamanlama: D1 sonuçlarından sonra, kontrollü ek deney; onay ve kaynak kararı gelmeden başlamaz. Test seti kullanılmaz; MAE birincil metrik, protokol (`folds.csv` P-şube) değişmez.
+Zamanlama: D1 sonuçlarından sonra, kontrollü ek deney; onay ve kaynak kararı gelmeden başlamaz (tarihsel not: onay alındı, deney yapıldı; bkz. bölüm 9 ve `docs/sinif_duzeyi_komsu.md`). Test seti kullanılmaz; MAE birincil metrik, protokol (`folds.csv` P-şube) değişmez.
 
 ## 1. Mevcut C2'nin hedefi ve kaybı: mesafe cezaya nasıl yansıyor?
 - **C1 (8 sınıf CE, label smoothing 0,1):** hedef one-hot, yumuşatma tüm sınıflara eşit (PyTorch: (1−ε)·onehot + ε/8; yanlış sınıflara ε/8). Sınıflar arası **mesafe yok**: gerçek 2'ye 3 demek ile 8 demek aynı cezayı alır (yalnız p₂ önemli).
@@ -39,10 +39,24 @@ MAE (birincil, GA), QWK, tam sınıf doğruluğu, ±1, **±2**, mutlak sınıf h
 C2 ham'ın ±2 doğruluğu 0,926, tam doğruluk 0,291; D1a (C1+C2 ortalaması, daha yumuşak dağılım) MAE'de C2'den ayırt edilemiyor (−0,004). Dağılımı yumuşatmanın tek başına MAE'yi iyileştirmemesi, E1'in büyük kazanç getirmeyeceğine hafif işaret; deney yine de ucuz ve ön kayıtlı biçimde yapılabilir.
 
 ## 7. Onay bekleyenler
-GPU kullanımı (≈ 1,8 saat, yalnız ham, seed 42), aday sayısının 3 olması ve D1'den sonra yapılması. Başlatılmadı.
+GPU kullanımı (≈ 1,8 saat, yalnız ham, seed 42), aday sayısının 3 olması ve D1'den sonra yapılması. (Tarihsel: o tarihte başlatılmamıştı; sonradan yapıldı, bölüm 9.)
 
 ## 8. 3 seed sonrası güncel durum ve ne kazandırabileceği (2026-12-03)
 - Referans artık 3 tohumlu: C2 ham MAE 1,070 ± 0,008 (SD, ddof=1), C1 ham 1,147 ± 0,011. Kural 2.2'de 2×SD = 0,016 < 0,03: bağlayıcı eşik **ΔMAE ≤ −0,03** (C2'ye karşı). Her aday C2 ham ile aynı 3 tohumla (42, 1, 2) doğrulanır (aday başına 5 kat × 2 ek tohum).
 - Mevcut C2'nin mesafe değerlendirmesi: kümülatif ikili CE; d sınıf hata d eşiği ihlal eder, ceza ≈ d ile doğrusal (bölüm 1). C1'in tekdüze label smoothing'i mesafe bilmez; C2'nin C1'e üstünlüğü (3 tohumda −0,077) mesafe-farkındalığının değerini gösteren tutarlı kanıt.
 - Alternatifler ne kazandırabilir: (i) **Gauss etiket yumuşatma (E1)** komşu sınıfa kütle verir; C2'nin aşırı güvenini (entropi 1,20, log-loss 2,11) azaltabilir, kalibrasyon/log-loss iyileşir, MAE'de küçük kazanç beklenir; tam doğruluk düşebilir. (ii) **Kare-CDF/EMD (E2)** ceza uzak hatada kare büyür: ≥ 3 sınıf hatayı (C2 ham %7,4) azaltabilir, MAE'yi doğrudan hedefler; komşu hatayı daha hoşgörür. (iii) Her ikisinin ortak sınırı seviye içi ayrımın veride zayıf olması (Spearman 0,30–0,45): tavan düşük. Dolaylı kanıt: C1+C2 ortalaması (daha yumuşak dağılım) MAE'yi yalnız −0,011 iyileştirdi; üç tohumun C2 ortalaması −0,033 (keşifsel): kazançlar küçük, çoğu varyans/kalibrasyon azaltımı; −0,03 eşiğini tek eğitimle aşmak olası değil. Bu yüzden deney **düşük-orta öncelikli, ucuz, ön kayıtlı** bir kontrol olarak önerilir.
-- Kaynak (başlatılmadı): 3 aday × 5 kat (tohum 42) ≈ 15 koşu ≈ 1,8 saat; umut verirse seçilen aday için +10 koşu (2 tohum) ≈ 1,2 saat; VRAM 2,8 GB; yalnız ham girdi; test seti yok.
+- Kaynak (plan anındaki tahmin; gerçekleşen ≈127 dk, 15 koşu): 3 aday × 5 kat (tohum 42) ≈ 15 koşu ≈ 1,8 saat; umut verirse seçilen aday için +10 koşu (2 tohum) ≈ 1,2 saat; VRAM 2,8 GB; yalnız ham girdi; test seti yok.
+
+## 9. Önceden sabitlenen adaylar ve hiperparametreler (2026-12-03, eğitimden ve sonuçlardan ÖNCE yazıldı)
+Kullanıcı onayı: C2 ordinal CNN referans model; komşu toleranslı deney yapılacak. Değiştirilemeyecek tasarım:
+- **Referans:** C2 ham, tohum 42 (mevcut OOF, yeniden eğitilmez). Aynı mimari (convnext_tiny, 320 px, `temel` artırma), aynı `folds.csv` (`kat_sube_s42`), ham girdi, 6 epoch (son epoch), AdamW lr 1e-4 wd 1e-4 cosine, batch 16×2, fp16, tohum 42; yalnız baş ve kayıp farklı. `--workers 1`.
+- **Adaylar (3, bundan başka aday eklenmeyecek, hiperparametre taraması yok):**
+  - `e1s075`: 8 sınıf softmax; hedef `q_k ∝ exp(−(k−y)²/(2σ²))`, k = 1..8 üzerinde normalize, **σ = 0,75**; kayıp = `Σ_k −q_k log p_k` (soft-hedef CE; ek label smoothing yok).
+  - `e1s100`: aynı, **σ = 1,0**.
+  - `e2`: 8 sınıf softmax; kayıp = `Σ_{k=1}^{7} (F_p(k) − F_y(k))²` (kare-CDF/EMD tipi; F kümülatif dağılım, F_y one-hot'tan) **+ 0,1 · CE(one-hot, smoothing yok)**; λ = 0,1.
+  - Etiket dosyaları ve değerlendirme etiketleri değişmez; yumuşatma yalnız eğitim hedefinde. Tahmin = olasılık dağılımının medyanı (MAE), argmax (Acc/F1), C2 ile aynı.
+- **Başarı ölçütü (kural 2.2, değiştirilmeyecek):** aday C2 ham'ın yerine geçebilmek için tek tohumda ön değerlendirme: (1) eşleştirilmiş şube-bootstrap ΔMAE GA üst sınırı < 0, (2a) ΔMAE ≤ −0,03, (4) ±1 doğruluğu 0,005'ten fazla düşmez. (2b) ve (3) için 3 tohum gerekir (C2 3 tohum MAE SD = 0,0080, 2×SD = 0,016 < 0,03: bağlayıcı eşik −0,03). Üçü de sağlanırsa "anlamlı iyileşme" sayılır ve 3 tohum doğrulaması **planlanır (başlatılmaz)**; sağlanmazsa sonuç "iyileşme kanıtlanmadı" olarak raporlanır, ölçütler sonuçlara göre gevşetilmez.
+- **Seçim yanlılığı:** C aşamasındaki 4 yapılandırma ve D1'in 4 adayına bu 3 aday eklenir; çoklu karşılaştırma notu raporda yer alır.
+- **Raporlanacaklar:** MAE (GA), QWK, tam sınıf doğruluğu, ±1, ±2, mutlak hata dağılımı (0/1/2/≥3; özellikle ≥3 oranı), seviye içi Spearman (beklenen sınıf), kalibrasyon (log-loss, Brier, ECE 10 kutu, ortalama entropi, ortalama max olasılık), seviyeli metrikler (ayrıcalıklı etiketli), kat bazında MAE, süre/VRAM/eğriler; her aday C2 ham'a karşı eşleştirilmiş şube-bootstrap (B=1000, seed 42).
+- **Keşifsel (ayrı raporlanır, seçim sürecine ve ölçütlere dahil değil):** C2'nin üç tohumunun olasılık ortalaması (MAE 1,037, `sinif_duzeyi_seed.md`).
+- Test seti yok; nihai model seçimi, rapor entegrasyonu, push/merge yok. GPU boş doğrulanmadan eğitim başlamaz (kod koruması: >3000 MiB ise durur); diğer worktree eğitimine müdahale edilmez.
