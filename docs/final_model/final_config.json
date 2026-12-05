@@ -1,0 +1,95 @@
+{
+ "surum": "sinif-c2-ham-v1",
+ "tarih": "2026-12-05T17:03:15",
+ "kod_commit": "d4fe8f9d2b7e1586ff836b1e4a8af6a00c890c69",
+ "plan": "docs/plan_nihai_model.md",
+ "model": {
+  "bas": "c2",
+  "girdi": "ham",
+  "govde": "torchvision convnext_tiny weights=DEFAULT (ImageNet)",
+  "boyut": 320,
+  "torch": "2.11.0",
+  "torchvision": "0.26.0"
+ },
+ "egitim": {
+  "veri": "train+val (9228 cizim), held-out yok, epoch seçimi yok",
+  "epoch": 6,
+  "son_epoch_kullanilir": true,
+  "lr": 0.0001,
+  "wd": 0.0001,
+  "batch": 16,
+  "accum": 2,
+  "optimizer": "AdamW",
+  "zamanlama": "cosine (T_max = epoch x adim)",
+  "amp_fp16": true,
+  "tohum": 42,
+  "workers": 1,
+  "artirma": "temel (yatay cevirme + 5 derece dondurme)"
+ },
+ "on_isleme": "beyaz pad ile kare, 320 px, ImageNet ortalama/std; degerlendirmede artirma yok; model yalniz piksel gorur",
+ "kalibrasyon": {
+  "yontem": "ordinal_sicaklik",
+  "T": 1.6282389185579544,
+  "T_kaynak": "OOF tohum 42, n=9228 (sicaklik_c2.json)",
+  "T_duyarlilik": {
+   "1.5": {
+    "nll": 1.9532,
+    "ece_pm1": 0.0477
+   },
+   "1.6": {
+    "nll": 1.9493,
+    "ece_pm1": 0.0309
+   },
+   "1.628": {
+    "nll": 1.9491,
+    "ece_pm1": 0.0274
+   },
+   "1.7": {
+    "nll": 1.9502,
+    "ece_pm1": 0.0188
+   },
+   "1.8": {
+    "nll": 1.9548,
+    "ece_pm1": 0.0251
+   }
+  }
+ },
+ "tahmin": {
+  "kural": "medyan sinif",
+  "aralik_kutlesi": 0.8,
+  "bant_esikleri": [
+   0.6,
+   0.8
+  ],
+  "esik_durumu": "kesifsel"
+ },
+ "cokus_kontrolu": {
+  "etiket": "bagimsiz genelleme testi DEGIL (test subelerinin %98,7'si train'de de var); yalniz kaba pipeline hatasi arar",
+  "en_kotu_gelistirme_kati": {
+   "mae": 1.164,
+   "qwk": 0.625,
+   "pm1": 0.696,
+   "far3": 0.092,
+   "mae_ilk": 1.08,
+   "mae_orta": 1.22
+  },
+  "tolerans": {
+   "mae": 0.05,
+   "qwk": 0.05,
+   "pm1": 0.02,
+   "far3": 0.015
+  },
+  "gelistirme_ortalamasi": {
+   "mae": 1.072,
+   "qwk": 0.68,
+   "pm1": 0.731,
+   "far3": 0.075
+  },
+  "dikkat_marji": {
+   "mae": 0.05,
+   "qwk": 0.05,
+   "pm1": 0.02
+  },
+  "kalibrasyon_bosluk_esigi": 0.08
+ }
+}
