@@ -134,7 +134,8 @@ def fit_predict(imgs_tr, y_tr, imgs_te, epochs=EPOCHS, seed=0, log=None, y_te=No
         if log:
             log(rec)
     pr = _predict(body, head, imgs_te, prep)
-    return pr, dict(curve=curve, secs=time.time() - t0, peak_mib=torch.cuda.max_memory_allocated() / 2 ** 20)
+    return pr, dict(curve=curve, secs=time.time() - t0, peak_mib=torch.cuda.max_memory_allocated() / 2 ** 20, peak_reserved_mib=torch.cuda.max_memory_reserved() / 2 ** 20,
+                    final_loss=curve[-1]["loss"])
 
 
 def _predict(body, head, imgs, prep):
