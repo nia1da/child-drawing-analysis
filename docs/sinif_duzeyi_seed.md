@@ -51,4 +51,4 @@ Not: yeni koşular `grade_experiments.csv`'ye eklenmedi; kayıt `cnn_log_seed.tx
 
 ## Sonuç ve sıradaki karar noktaları
 - Sınıf düzeyi için en iyi tekil yapılandırma **C2 ham** (CORAL benzeri ordinal baş); D1a birleştirme kural gereği seçilmez (küçük, tutarlı ama eşiğin altında).
-- Test seti kontrolü, nihai model seçimi, rapor entegrasyonu, ViT/opsiyonel mimariler ve komşu-toleranslı deney henüz onay bekliyor; hiçbiri başlamadı.
+- Test seti kontrolü, nihai model seçimi, rapor entegrasyonu, ViT/opsiyonel mimariler henüz onay bekliyor; hiçbiri başlamadı. Komşu-toleranslı deney sonradan yapıldı: `docs/sinif_duzeyi_komsu.md` (iyileşme kanıtlanmadı).

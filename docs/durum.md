@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 2026-11-25. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
+Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
 
 ## Neredeyiz
 - **Aşama 1 (ince dilim):** bitti.
@@ -13,9 +13,10 @@ Son güncelleme: 2026-11-25. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - Plan v3 onaylandı (`docs/plan_sinif_duzeyi.md`; kararlar `docs/kararlar.md` 2026-11-30). **A ve B (CPU) bitti**: `docs/sinif_duzeyi_ab.md`.
   Bulgular: kenar/kâğıt izi yalnız ilkokul↔ortaokul ayrımını taşıyor (seviye içi yok); klasik ölçümlerle sınıf tahmini zayıf (MAE 1,547 vs hep-medyan 1,733; QWK 0,13); seviyeyi bilen medyan MAE 0,825.
 - **C (GPU) bitti (2026-12-02)**: `docs/sinif_duzeyi_c.md`. C2 ham en iyi (MAE 1,07, QWK 0,69; B 1,55, hep-medyan 1,73, seviyeyi bilen medyan [ayrıcalıklı] 0,83). Ordinal > sınıflandırma; iz-nötr girdi MAE'yi 0,08–0,13 artırdı (istenmeyen ipuçlarına olası bağımlılık göstergesi, kanıt değil). Held-out kaybı 2.–3. epoch'tan sonra artıyor, MAE düz.
-- **D1 soft voting bitti (2026-12-02, yeni eğitim yok)**: `docs/sinif_duzeyi_d1.md`. D1a (C1+C2) ham MAE 1,063 vs C2 ham 1,068 (ΔMAE −0,004, GA −0,015/+0,007): anlamlı üstünlük yok; nötrde −0,023 (GA 0'ı içermiyor ama −0,03 eşiğinin altında). C2 ham'ın seviyeyi bilen medyana avantajı −0,0215, GA (−0,076; +0,038): sıfırdan ayırt edilemiyor. 3 seed planı (≈2,4 saat asgari) ve komşu-toleranslı ordinal araştırma planı (`docs/plan_komsu_tolerans.md`) hazır, başlatılmadı.
+- **D1 soft voting bitti (2026-12-02, yeni eğitim yok)**: `docs/sinif_duzeyi_d1.md`. D1a (C1+C2) ham MAE 1,063 vs C2 ham 1,068 (ΔMAE −0,004, GA −0,015/+0,007): anlamlı üstünlük yok; nötrde −0,023 (GA 0'ı içermiyor ama −0,03 eşiğinin altında). C2 ham'ın seviyeyi bilen medyana avantajı −0,0215, GA (−0,076; +0,038): sıfırdan ayırt edilemiyor. 3 seed planı (≈2,4 saat asgari) ve komşu-toleranslı ordinal araştırma planı (`docs/plan_komsu_tolerans.md`) hazırlandı (sonradan yapıldı, aşağıya bak).
 - **3 seed doğrulaması bitti (2026-12-03)**: `docs/sinif_duzeyi_seed.md` (ham; C1, C2, D1a; tohum 42/1/2). C2 ham MAE 1,070 ± 0,008 (C1 1,147 ± 0,011; D1a 1,059 ± 0,004). Kural 2.2: **C2, C1'in yerine geçer** (ΔMAE −0,077, her tohumda < 0); **D1a, C2'nin yerine geçmez** (−0,011 > −0,03 eşiği). Seviyeli avantaj −0,017, GA (−0,071; +0,043). İz-nötr için ek tohum yok.
-- **Sıradaki:** kullanıcı kararı (komşu-toleranslı deney `docs/plan_komsu_tolerans.md`, ≈1,8 saat GPU, planlandı/başlamadı). Test kontrolü, opsiyonel mimariler, rapor entegrasyonu yok. Push/merge yapılmadı.
+- **Komşu toleranslı deney bitti (eğitim 2026-12-02, değerlendirme 2026-12-05)**: `docs/sinif_duzeyi_komsu.md` (3 aday × 5 kat, tohum 42, ön kayıtlı kural `docs/plan_komsu_tolerans.md` bölüm 9; ön kayıt yazar beyanı, commit ile doğrulanamıyor). Hiçbir aday kural 2.2'yi geçmedi: e1s075 ΔMAE +0,011, e1s100 −0,001 (GA −0,019/+0,018), e2 +0,035 (anlamlı kötü). ≥3 sınıflık hata azalmadı (C2 %7,4; e1s100 %7,4; e2 %8,2). **C2 referans model olarak kalır; ek tohum doğrulaması planlanmadı.** Keşifsel: Gauss yumuşatma kalibrasyonu düzeltti (log-loss 2,11 → 1,68, ECE 0,22 → 0,04), MAE/±1/≥3 oranında anlamlı fark yok, QWK küçük ama anlamlı düştü.
+- **Sıradaki:** kullanıcı kararı. Test kontrolü (yalnız nihai seçimden sonra, tek sefer), kalibrasyon için sıcaklık ölçekleme (yeni eğitim gerekmez), rapor entegrasyonu henüz yok. Push/merge yapılmadı.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
