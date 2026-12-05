@@ -48,6 +48,19 @@ LIMITS = ["tahmin ve akran yüzdelikleri aynı ölçümlere dayanır (bağımsı
           "model kâğıt/kenar/tarama gibi çizim dışı izlerden de etkilenmiş olabilir"]
 
 
+SEED_SUMMARY = OUT / "sonuc_S_ozet.csv"  # 3 tohum doğrulaması özeti (src.grade.seeds; C2 ham, tohum 42/1/2)
+
+
+def seed_mae_sd(path=None, model="C2"):
+    """Tohumlar arası MAE standart sapması (ddof=1), deney özetinden okunur; dosya/satır yoksa None (sabit sayı yazılmaz)."""
+    path = Path(path or SEED_SUMMARY)
+    if not path.exists():
+        return None
+    df = pd.read_csv(path, encoding="utf-8")
+    row = df[df.model == model]
+    return float(row.mae_sd.iloc[0]) if len(row) else None
+
+
 def default_config():
     return {
         "surum": "sinif-c2-ham-v1",
@@ -335,7 +348,7 @@ def train_final(workers=1):
                 "max_reserved_vram_gb": round(torch.cuda.max_memory_reserved() / 1024 ** 3, 2), "egitim_n": len(pool),
                 "gecmis": history, "saglik_nan_yok": bool(np.isfinite([h["train_loss"] for h in history]).all()),
                 "saglik_son_epoch_kayip_aralikta": bool(0.10 <= last <= 0.18),
-                "tohumlar_arasi_mae_sd": 0.008, "T_duyarlilik": load_config()["kalibrasyon"]["T_duyarlilik"],
+                "tohumlar_arasi_mae_sd": seed_mae_sd(), "T_duyarlilik": load_config()["kalibrasyon"]["T_duyarlilik"],
                 "not": "bu checkpoint icin bagimsiz performans/kalibrasyon olcumu yoktur; OOF sonuclari tarife aittir"}
     MANIFEST_PATH.write_text(json.dumps(manifest, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"bitti: {minutes:.1f} dk; sha256 {manifest['checkpoint_sha256']}")

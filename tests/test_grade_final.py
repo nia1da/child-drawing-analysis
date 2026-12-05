@@ -99,6 +99,23 @@ class DescribeTests(unittest.TestCase):
         self.assertEqual(F.MIN_FILL, MIN_FILL)
 
 
+class SeedSummaryTests(unittest.TestCase):
+    def test_seed_sd_read_from_summary_not_hardcoded(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ozet.csv"
+            p.write_text("model,mae_ort,mae_sd\nC1,1.1,0.0105\nC2,1.07,0.0123\n", encoding="utf-8")
+            self.assertAlmostEqual(F.seed_mae_sd(p), 0.0123)
+            self.assertAlmostEqual(F.seed_mae_sd(p, "C1"), 0.0105)
+            self.assertIsNone(F.seed_mae_sd(p, "X"))
+            self.assertIsNone(F.seed_mae_sd(Path(d) / "yok.csv"))
+
+    def test_train_manifest_uses_reader(self):
+        import inspect
+        src = inspect.getsource(F.train_final)
+        self.assertIn("seed_mae_sd()", src)
+        self.assertNotIn("0.008", src)
+
+
 class VerdictAndLockTests(unittest.TestCase):
     GOOD = {"mae": 1.05, "qwk": 0.70, "pm1": 0.74, "far3": 0.07, "mae_ilk": 1.0, "mae_orta": 1.1}
 
