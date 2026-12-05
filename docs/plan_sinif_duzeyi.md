@@ -1,6 +1,6 @@
 # Plan: Sınıf düzeyi tahmini, model birleştirme ve rapor bağlama
 
-Durum: **taslak v2, onay bekliyor** (2026-11-30; denetleyici bulguları işlendi, aşağıda "Denetim sonrası değişiklikler"). Uygulama ve eğitim başlamadı. Çizim modülü, `kido-development` dalı.
+Durum: **taslak v2, onay bekliyor** (2026-11-30; denetleyici bulguları işlendi, aşağıda "Denetim sonrası değişiklikler"). Uygulama ve eğitim başlamadı (tarihsel; sonradan: A–D1, seed, komşu, sıcaklık ve nihai model tamamlandı, bkz. `docs/sinif_duzeyi_nihai.md`). Çizim modülü, `kido-development` dalı.
 
 ## Denetim sonrası değişiklikler (v1 → v2)
 - **Kapsam daraltıldı:** çekirdek = A, B, C1, C2, D1. D2–D4, D6 ve ViT yalnız "A–B ve C sonucu anlamlıysa" kapısı geçilirse. **D5 (OOF duygu modeli) ve D6 (çok görevli, duygu başı) çıkarıldı:** ikisi yeni duygu modeli eğitimi demek, 2026-10-19 donma kararıyla çelişir; istenirse ayrı istisna kararı. Val'de `p_sad`–sınıf ilişkisi ön kontrolü kalır.
@@ -149,7 +149,7 @@ C aşaması doğrulayıcıdan GEÇTİ (`docs/dogrulama/2026-12-02-sinif-duzeyi-c
 - Sabit adaylar (aday sayısı 4, seçim yanlılığı notu taşır): her girdi türü için (a) **D1a = ortalama(C1, C2)**, (b) **D1b = ortalama(C1, C2, B ordinal HGB)**; eşit ağırlık, ağırlık seçimi yok (D2 yapılmaz). Tahmin = ortalama dağılımın medyanı (MAE), argmax (Acc/F1).
 - Karşılaştırma: her aday kendi girdi türündeki en iyi tekil modele (C2) ve C1'e karşı, eşleştirilmiş şube-bootstrap (B=1000, seed 42). Karar kuralı 2.2: (1) ΔMAE GA üst sınırı < 0 ve (4) ±1 düşüşü ≤ 0,005 şimdi, (2) ve (3) yalnız 3 seed ile değerlendirilebilir (şu an yalnız seed 42 var): bu yüzden D1 sonucu **ön sonuçtur, kesin seçim 3 seed sonrası**.
 - Ek raporlar: MAE, QWK, ±1, ±2, tam sınıf doğruluğu, mutlak hata dağılımı, Spearman (tüm/ilk/orta), seviye içi metrikler; seviyeyi bilen medyan ayrıcalıklı; C2 ham'ın seviyeyi bilen medyana karşı seviyeli MAE farkı (≈ 0,022) için eşleştirilmiş şube-bootstrap GA.
-- Test seti yok; opsiyonel mimari, nihai seçim, rapor entegrasyonu yok.
+- Test seti yok; opsiyonel mimari, nihai seçim, rapor entegrasyonu yok. (Tarihsel; sonradan nihai model seçildi ve test bir kez kullanıldı: `docs/sinif_duzeyi_nihai.md`. Rapor entegrasyonu hâlâ yok.)
 
 ## 10. D1 sonucu (2026-12-02)
 D1 `docs/sinif_duzeyi_d1.md`'de: D1a/D1b hiçbiri en iyi tekil C2'ye karşı kural 2.2'yi geçmedi (ham: ΔMAE −0,004/+0,009; nötr D1a −0,023, eşik −0,03 altı). Seed 42 ön sonucu; 3 seed koşu planı (asgari 20 koşu ≈ 2,4 saat) ve komşu-toleranslı ordinal ek deney planı (`docs/plan_komsu_tolerans.md`) onay bekliyor. D2–D4, ViT, test kontrolü, rapor entegrasyonu başlamadı.

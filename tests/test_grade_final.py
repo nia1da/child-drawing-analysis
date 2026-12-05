@@ -108,6 +108,11 @@ class VerdictAndLockTests(unittest.TestCase):
         self.assertEqual(F.verdict(border, CFG)["hukum"], "sınırda")
         broken = dict(self.GOOD, mae=1.5)
         self.assertEqual(F.verdict(broken, CFG)["hukum"], "pipeline hatası olasılığı")
+        for key, bad_value in ("qwk", 0.60), ("pm1", 0.68), ("far3", 0.10), ("mae_ilk", 1.10), ("mae_orta", 1.25):
+            v = F.verdict(dict(self.GOOD, **{key: bad_value}), CFG)
+            self.assertEqual(v["hukum"], "sınırda", key)
+            self.assertIn(key, v["esik_ihlali"])
+        self.assertEqual(F.verdict(dict(self.GOOD, qwk=0.5), CFG)["hukum"], "pipeline hatası olasılığı")
         self.assertIn("mae", F.verdict(dict(self.GOOD, mae=1.13), CFG)["dikkat(bilgi, hukme girmez)"])
         self.assertEqual(F.verdict(dict(self.GOOD, mae=1.13), CFG)["hukum"], "kaba pipeline hatası saptanmadı")
 
