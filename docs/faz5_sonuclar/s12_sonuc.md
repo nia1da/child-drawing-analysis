@@ -42,6 +42,7 @@ Holm p = 0,008 bootstrap çözünürlük tabanıdır (p ≤ 0,008 okunmalı). Ku
 - Madde bağlama (Ridge) ve topluluk pilotta elendi (yalnız doğrusal bağlama sınandı); küçük ızgaralı RF/ET/HGB/LightGBM/XGBoost/CatBoost ham skorda tabanı geçmedi, ancak aile seçimi iç CV'ye bırakıldı.
 
 ## 4. Sınırlamalar
+Aday listesi (ön-kayıt §2) tüm kayıtlar üzerindeki iç-CV pilotlarından seçildi; dış katlar bu açıdan da bağımsız değildir. Pilotta "elendi" etiketli bazı yapılandırmalar (RF_tum, OL_tum_C0.03, RF_secilen, ETg_l2_m0.6, RFg_l5_m0.3) aday listesindedir: son-işlemle birlikte iç skorda ve 1-SE bağ kırmada yer almaları savunulabilir bulunduğu için tutuldu; RFg_l5_m0.3 ve ETg_l2_m0.6 ızgara noktaları pilot son-işlemli iç skorlarının en iyileri oldukları için seçildi. MLPmt (pilot +0,021) uygulama maliyeti nedeniyle alınmadı, eleme değildir.
 Son-işlem çapraz uydurmasında dolaylı küçük sızıntı (yalnız iç skor); 60 aday x 3 son-işlem seçenek sayısı; dış katlar önceden görülmüş; Holm ailesi 8 birincil karşılaştırma (λ=0,5/2 ve S0 dışarıda); iç CV skorları bağımsız değil; tek veri seti, tek tablet kaynağı; ölçeksiz kolda B5 yok, model alt kümesi küçük.
 
 ## 5. G0 smoke test (GPU; onaylı; yalnız 1 iç kat, performans kanıtı değil)
