@@ -257,3 +257,62 @@ class NeighborLossTests(unittest.TestCase):
         right = torch.full((1, 8), -20.0); right[0, 3] = 20.0
         self.assertLess(square_cdf_loss(right, y, lam=0).item(), 1e-6)
         self.assertLess(square_cdf_loss(near, y, lam=0).item(), square_cdf_loss(far, y, lam=0).item())
+
+
+class TemperatureScalingTests(unittest.TestCase):
+    """Sıcaklık ölçekleme (src/grade/calibrate.py): ordinal yapı, tahmin korunumu, çapraz-uydurma sızıntısı."""
+
+    @staticmethod
+    def synthetic(n=600, seed=0, overconf=2.0):
+        """Ordinal olasılıklar: gerçek eşik lojitleri z, model aşırı güvenli (z * overconf)."""
+        from src.grade.calibrate import from_logits
+        rng = np.random.default_rng(seed)
+        mu = rng.uniform(0, 7, n)
+        cuts = np.arange(1, 8)
+        z_true = (mu[:, None] - cuts[None, :] + rng.normal(0, 0.3, (n, 1))) * 1.0
+        pt = from_logits(z_true)
+        y = np.array([rng.choice(8, p=r / r.sum()) for r in pt]) + 1
+        return from_logits(z_true * overconf), y
+
+    def test_roundtrip_reproduces_probabilities(self):
+        from src.grade.calibrate import scale
+        p, _ = self.synthetic()
+        self.assertLess(np.abs(scale(p, 1.0) - p).max(), 1e-4)
+
+    def test_scaled_probabilities_valid_and_median_unchanged(self):
+        from src.grade.calibrate import scale
+        p, _ = self.synthetic()
+        for t in (0.7, 1.0, 1.6, 3.0):
+            q = scale(p, t)
+            self.assertTrue(np.allclose(q.sum(1), 1, atol=1e-6) and q.min() >= -1e-9)
+            self.assertTrue((MT.median_class(q) == MT.median_class(p)).all())  # MAE, QWK, ±1 değişmez
+
+    def test_temperature_recovers_overconfidence_and_improves_nll(self):
+        from src.grade.calibrate import fit_temperature, nll, scale
+        p, y = self.synthetic(n=3000, overconf=2.0)
+        t = fit_temperature(p, y)
+        self.assertGreater(t, 1.5)  # aşırı güvenli model -> T > 1
+        self.assertLess(nll(scale(p, t), y), nll(p, y))
+
+    def test_crossfit_does_not_use_held_out_labels(self):
+        """Dış katın etiketleri değiştirilirse o katın T'si değişmemeli (T yalnız diğer katlardan öğrenilir)."""
+        from src.grade.calibrate import crossfit
+        p, y = self.synthetic(n=500)
+        kat = np.arange(len(y)) % 5
+        _, t1 = crossfit(p, y, kat)
+        y2 = y.copy()
+        y2[kat == 2] = np.random.default_rng(1).integers(1, 9, (kat == 2).sum())
+        _, t2 = crossfit(p, y2, kat)
+        self.assertAlmostEqual(t1[2], t2[2], places=9)
+        self.assertNotAlmostEqual(t1[0], t2[0], places=6)  # diğer katların T'si ise 2. katın etiketlerinden etkilenir
+
+    def test_central_interval_and_within1_mass(self):
+        from src.grade.calibrate import central_interval, within1_mass
+        p = np.zeros((2, 8))
+        p[0, 3] = 0.9
+        p[0, 2] = 0.1
+        p[1] = 1 / 8
+        lo, hi = central_interval(p, 0.8)
+        self.assertEqual((lo[0], hi[0]), (4, 4))
+        self.assertEqual(hi[1] - lo[1] + 1, 7)  # düzgün dağılımda %80 için 7 sınıf
+        self.assertAlmostEqual(within1_mass(p)[0], 1.0)
