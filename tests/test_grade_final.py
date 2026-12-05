@@ -39,6 +39,11 @@ class DescribeTests(unittest.TestCase):
         self.assertEqual(sharp.threshold_status, "kesifsel")
         self.assertAlmostEqual(sum(sharp.probabilities), 1.0, places=5)
 
+    def test_single_class_interval_text(self):
+        text = F.to_text(F.describe(synthetic_probs(sharp=9.0), CFG))
+        self.assertNotRegex(text, r"(\d)–(?=\1\.)")  # "1–1. sınıf" biçimi olmamalı
+        self.assertIn("%80 aralık: ", text)
+
     def test_small_drawing_forces_low_band_and_note(self):
         pred = F.describe(synthetic_probs(sharp=6.0), CFG, {"kucuk_cizim": True})
         self.assertEqual(pred.stability_band, "dusuk")

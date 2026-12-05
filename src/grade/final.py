@@ -205,9 +205,13 @@ def describe(p_raw, cfg, quality=None, model_info=None):
         quality=quality, model=model_info or {})
 
 
-def predict_grade(image_path, *, device="cpu"):
-    """Tek çizim -> GradePrediction | GradeUnavailable. Kayıtlı sınıfı BİLMEZ; dosya adından bir şey okumaz."""
+def predict_grade(image_path, *, device="auto"):
+    """Tek çizim -> GradePrediction | GradeUnavailable. Kayıtlı sınıfı BİLMEZ; dosya adından bir şey okumaz.
+    device="auto": CUDA varsa GPU (değerlendirmeler fp16 GPU yolunda yapıldı; CPU fp32 medyan sınıfta ≈ %1,5 ayrışır)."""
     from PIL import Image
+    if device == "auto":
+        import torch
+        device = "cuda" if torch.cuda.is_available() else "cpu"
     try:
         cfg = load_config()
         model = load_model(device)
@@ -251,8 +255,9 @@ def to_text(result):
         return "Sınıf düzeyi benzerliği: çalışmadı."
     names = {"yuksek": "yüksek", "orta": "orta", "dusuk": "düşük"}
     lo, hi = result.interval80
+    span = f"{lo}. sınıf" if lo == hi else f"{lo}–{hi}. sınıf"
     lines = [f"Sınıf düzeyi benzerliği (yardımcı bilgi): çizimin ölçüm örüntüsü tipik olarak {result.median_grade}. sınıf çizimlerine "
-             f"benziyor (%80 aralık: {lo}–{hi}. sınıf; tahmin kararlılığı: {names[result.stability_band]}, ±1 kütlesi %{round(100 * result.within1_mass)})."]
+             f"benziyor (%80 aralık: {span}; tahmin kararlılığı: {names[result.stability_band]}, ±1 kütlesi %{round(100 * result.within1_mass)})."]
     if result.quality.get("kucuk_cizim"):
         lines.append("Çizim küçük; bu tahmin güvenilir değil.")
     elif result.stability_band == "dusuk":

@@ -1,0 +1,75 @@
+{
+ "checkpoint": "sinif_c2_ham_s42_full.pt",
+ "checkpoint_sha256": "3b91d1903c7d91e88382f0aef7f0483fecc9c4350b7e8ee55954b4d5035569c5",
+ "config_sha256": "b991a9832ecaa706414143c4295e5aa50c05d5af6b4eb83768fcfe4129ae40dd",
+ "tarih": "2026-12-05T17:12:41",
+ "dakika": 8.77,
+ "max_reserved_vram_gb": 2.47,
+ "egitim_n": 9228,
+ "gecmis": [
+  {
+   "epoch": 1,
+   "train_loss": 0.41004429561884104,
+   "epoch_sn": 190.24530673027039
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.3154306668944828,
+   "epoch_sn": 67.75286960601807
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.25452721751919544,
+   "epoch_sn": 68.84321737289429
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.1943548935080794,
+   "epoch_sn": 68.80832362174988
+  },
+  {
+   "epoch": 5,
+   "train_loss": 0.15517303415408215,
+   "epoch_sn": 66.78727841377258
+  },
+  {
+   "epoch": 6,
+   "train_loss": 0.13910721137790283,
+   "epoch_sn": 63.70176315307617
+  }
+ ],
+ "saglik_nan_yok": true,
+ "saglik_son_epoch_kayip_aralikta": true,
+ "tohumlar_arasi_mae_sd": 0.008,
+ "T_duyarlilik": {
+  "1.5": {
+   "nll": 1.9532,
+   "ece_pm1": 0.0477
+  },
+  "1.6": {
+   "nll": 1.9493,
+   "ece_pm1": 0.0309
+  },
+  "1.628": {
+   "nll": 1.9491,
+   "ece_pm1": 0.0274
+  },
+  "1.7": {
+   "nll": 1.9502,
+   "ece_pm1": 0.0188
+  },
+  "1.8": {
+   "nll": 1.9548,
+   "ece_pm1": 0.0251
+  }
+ },
+ "not": "bu checkpoint icin bagimsiz performans/kalibrasyon olcumu yoktur; OOF sonuclari tarife aittir",
+ "esdegerlik": {
+  "cihaz": "cuda",
+  "en_buyuk_fark": 0.0005186498165130615,
+  "medyan_ayni": 1.0,
+  "cpu_en_buyuk_fark(bilgi)": 0.030674874782562256,
+  "cpu_medyan_ayni(bilgi)": 0.985,
+  "gecti": true
+ }
+}
