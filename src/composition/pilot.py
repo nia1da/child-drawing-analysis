@@ -11,7 +11,7 @@ import time
 
 from .paths import LOCAL, image_file, kido_data
 from .rule import rule_summary
-from .schema import check
+from .schema import OUTPUT_SCHEMA, check
 
 SEED = 42
 
@@ -49,7 +49,7 @@ def summarize(records, load_s=None, load_vram=None):
     return out
 
 
-def run_vlm(model_name, mode, prompt_version, limit=None):
+def run_vlm(model_name, mode, prompt_version, limit=None, constrained=False):
     from PIL import Image  # noqa: F401
     import torch
     from src.measurements.mask import load_drawing
@@ -61,13 +61,13 @@ def run_vlm(model_name, mode, prompt_version, limit=None):
     model, processor = vlm.load_model(model_name)
     load_s, load_vram = time.perf_counter() - t0, torch.cuda.max_memory_allocated() / 1e9
     sha = getattr(model.config, "_commit_hash", None)  # model revizyonu (tekrarlanabilirlik)
-    run = LOCAL / "runs" / f"{model_name}_{mode}_{prompt_version}"
+    run = LOCAL / "runs" / f"{model_name}_{mode}_{prompt_version}{'_cd' if constrained else ''}"
     run.mkdir(parents=True, exist_ok=True)
     records = []
     for k, (cid, row) in enumerate(items):
         path = image_file(row, kido_data())
         prompt = base if mode == "B" else vlm.hybrid_prompt(base, rule_summary(path))
-        text, dt, peak = vlm.generate(model, processor, load_drawing(path), prompt)
+        text, dt, peak = vlm.generate(model, processor, load_drawing(path), prompt, OUTPUT_SCHEMA if constrained else None)
         obj, errs, banned = check(text)
         rec = {"id": cid, "ham": text, "cikti": obj, "sema_hatasi": errs, "yasak": banned, "sn": dt,
                "tepe_vram_gb": peak / 1e9, "warmup": k == 0}
@@ -93,13 +93,14 @@ def main(argv=None):
     ap.add_argument("--mode", default="B", choices=["B", "C"])
     ap.add_argument("--prompt", default="v2")
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--constrained", action="store_true", help="şemaya kısıtlı kod çözme (lm-format-enforcer)")
     a = ap.parse_args(argv)
     if a.model == "rule":
         summary, run = run_rule(), LOCAL / "runs"
     else:
-        summary, run = run_vlm(a.model, a.mode, a.prompt, a.limit)
+        summary, run = run_vlm(a.model, a.mode, a.prompt, a.limit, a.constrained)
     run.mkdir(parents=True, exist_ok=True)
-    name = "A" if a.model == "rule" else f"{a.model}_{a.mode}_{a.prompt}"
+    name = "A" if a.model == "rule" else f"{a.model}_{a.mode}_{a.prompt}{'_cd' if a.constrained else ''}"
     (LOCAL / "runs" / f"summary_{name}.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1), encoding="utf-8")
     print(json.dumps(summary, ensure_ascii=False, indent=1))
 

@@ -40,8 +40,34 @@ def load_model(name, revision=None):
     return model, processor
 
 
-def generate(model, processor, image, prompt):
-    """(metin, saniye, tepe_vram_bayt). Süre yalnız üretimi içerir (CUDA senkron)."""
+_TOKDATA = {}
+
+
+def constrained_fn(processor, schema):
+    """lm-format-enforcer çekirdeği ile şemaya zorlayan prefix_allowed_tokens_fn (kısıtlı kod çözme: yalnız şemaya uyan belirteçler
+    seçilebilir). Kütüphanenin transformers entegrasyonu transformers 5 ile içe aktarılamadığı için aynı mantık burada yazıldı
+    (kütüphanenin `build_token_enforcer_tokenizer_data` işlevinin eşdeğeri; çekirdek sınıflar değişmeden kullanılır)."""
+    import functools
+    from lmformatenforcer import JsonSchemaParser
+    from lmformatenforcer.tokenenforcer import TokenEnforcer, TokenEnforcerTokenizerData
+    tok = processor.tokenizer
+    if id(tok) not in _TOKDATA:
+        vocab_size = len(tok)
+        zero = tok.encode("0")[-1]
+        regular = []
+        for idx in range(vocab_size):
+            if idx in tok.all_special_ids:
+                continue
+            after0 = tok.decode([zero, idx])[1:]
+            regular.append((idx, after0, len(after0) > len(tok.decode([idx]))))
+        decode = functools.partial(lambda t, ids: t.decode(ids).rstrip("�"), tok)
+        _TOKDATA[id(tok)] = TokenEnforcerTokenizerData(regular, decode, tok.eos_token_id, False, vocab_size)
+    enforcer = TokenEnforcer(_TOKDATA[id(tok)], JsonSchemaParser(schema))
+    return lambda batch_id, sent: enforcer.get_allowed_tokens(sent.tolist()).allowed_tokens
+
+
+def generate(model, processor, image, prompt, schema=None):
+    """(metin, saniye, tepe_vram_bayt). Süre yalnız üretimi içerir (CUDA senkron). schema verilirse kısıtlı kod çözme (süreye dahil)."""
     import torch
     messages = [{"role": "user", "content": [{"type": "image", "image": image}, {"type": "text", "text": prompt}]}]
     inputs = processor.apply_chat_template(messages, add_generation_prompt=True, tokenize=True, return_dict=True,
@@ -50,7 +76,8 @@ def generate(model, processor, image, prompt):
     torch.cuda.reset_peak_memory_stats()
     t0 = time.perf_counter()
     with torch.inference_mode():
-        out = model.generate(**inputs, do_sample=False, max_new_tokens=MAX_NEW_TOKENS)
+        kw = {"prefix_allowed_tokens_fn": constrained_fn(processor, schema)} if schema else {}
+        out = model.generate(**inputs, do_sample=False, max_new_tokens=MAX_NEW_TOKENS, **kw)
     torch.cuda.synchronize()
     dt = time.perf_counter() - t0
     text = processor.batch_decode(out[:, inputs["input_ids"].shape[1]:], skip_special_tokens=True)[0]
