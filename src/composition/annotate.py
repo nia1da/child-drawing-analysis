@@ -10,6 +10,7 @@ import json
 import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 from .paths import LOCAL, image_file, kido_data
 
@@ -58,9 +59,10 @@ def validate(ann):
     return errs
 
 
-def make_handler(annotator, side):
-    sample = {k: v for k, v in load_sample().items() if side == "all" or v["taraf"] == side}
-    out_dir = LOCAL / "annotations" / annotator
+def make_handler(annotator, side, sample=None, out_root=None):
+    """sample/out_root yalnız testler için (varsayılan: gerçek örneklem ve data/composition/annotations)."""
+    sample = {k: v for k, v in (load_sample() if sample is None else sample).items() if side == "all" or v["taraf"] == side}
+    out_dir = (out_root or LOCAL / "annotations") / annotator
     out_dir.mkdir(parents=True, exist_ok=True)
 
     class Handler(BaseHTTPRequestHandler):
@@ -78,10 +80,15 @@ def make_handler(annotator, side):
 
         def do_GET(self):
             if self.path == "/":
-                return self.send(PAGE, "text/html; charset=utf-8")
+                return self.send(PAGE_FILE.read_text(encoding="utf-8"), "text/html; charset=utf-8")
+            if self.path == "/favicon.ico":  # tarayıcı ister; boş yanıt (konsolda 404 hatası olmasın)
+                self.send_response(204)
+                self.end_headers()
+                return
             if self.path == "/api/list":
                 done = {p.stem for p in out_dir.glob("c*.json") if json.load(open(p, encoding="utf-8")).get("tamam")}
-                return self.send(json.dumps({"lex": LEX, "items": [{"id": k, "tamam": k in done} for k in sample]}))
+                return self.send(json.dumps({"lex": LEX, "anotator": annotator, "side": side,
+                                             "items": [{"id": k, "tamam": k in done} for k in sample]}))
             m = re.match(r"^/api/ann/(c\d{2})$", self.path)
             if m and m.group(1) in sample:
                 p = out_dir / f"{m.group(1)}.json"
@@ -98,54 +105,26 @@ def make_handler(annotator, side):
             m = re.match(r"^/api/ann/(c\d{2})$", self.path)
             if not (m and m.group(1) in sample):
                 return self.send("{}", code=404)
-            ann = json.loads(self.rfile.read(int(self.headers["Content-Length"])).decode("utf-8"))
+            try:
+                ann = json.loads(self.rfile.read(int(self.headers["Content-Length"])).decode("utf-8"))
+                if not isinstance(ann, dict):
+                    raise ValueError
+            except (ValueError, KeyError, TypeError):
+                return self.send(json.dumps({"hata": ["geçersiz istek"]}), code=400)
             errs = validate(ann) if ann.get("tamam") else []
             if errs:
                 return self.send(json.dumps({"hata": errs}), code=400)
             ann["anotator"] = annotator
-            (out_dir / f"{m.group(1)}.json").write_text(json.dumps(ann, ensure_ascii=False, indent=1), encoding="utf-8")
+            target = out_dir / f"{m.group(1)}.json"
+            tmp = target.with_suffix(".tmp")  # yarım yazılmış dosya kalmasın: önce geçici dosya, sonra değiştir
+            tmp.write_text(json.dumps(ann, ensure_ascii=False, indent=1), encoding="utf-8")
+            tmp.replace(target)
             self.send('{"ok": true}')
 
     return Handler
 
 
-PAGE = r"""<!doctype html><html lang="tr"><meta charset="utf-8"><title>Kompozisyon anotasyonu</title>
-<style>body{font:14px system-ui;margin:0;display:flex;height:100vh}#l{flex:1;background:#eee;display:flex;align-items:center;justify-content:center}
-#l img{max-width:100%;max-height:100vh}#r{width:520px;overflow:auto;padding:10px;border-left:1px solid #aaa}
-fieldset{margin:6px 0}.row{display:flex;gap:4px;margin:3px 0;flex-wrap:wrap}select,input{font:inherit}button{font:inherit;padding:2px 8px}
-.nav button.done{background:#cfc}.nav{display:flex;flex-wrap:wrap;gap:2px}.nav button.cur{outline:2px solid #06c}#msg{color:#b00}</style>
-<div id=l><img id=im></div><div id=r><div class=nav id=nav></div><b id=title></b>
-<p style="font-size:12px;color:#555">Yalnız görünenleri işaretleyin; yorum, duygu ya da niyet yazmayın. Emin değilseniz "belirsiz".</p>
-<fieldset><legend>Figürler (insan / hayvan)</legend><div id=fig></div><button onclick="addFig()">+ figür</button></fieldset>
-<fieldset><legend>Nesneler</legend><div id=obj></div><button onclick="addObj()">+ nesne</button></fieldset>
-<fieldset><legend>Sahne</legend>Mekân: <select id=mekan></select><div id=cevre></div></fieldset>
-<fieldset><legend>Baskın renkler</legend><div id=renk></div></fieldset>
-<fieldset><legend>Görünür eylem (yok olabilir)</legend><input id=eylem style="width:98%"></fieldset>
-<fieldset><legend>Not (isteğe bağlı)</legend><input id=not style="width:98%"></fieldset>
-<button onclick="save(false)">Taslak kaydet</button> <button onclick="save(true)"><b>Tamamla ve kaydet</b></button> <span id=msg></span></div>
-<script>
-let L,items,cur=null;const $=id=>document.getElementById(id);
-const sel=(opts,v,cls)=>{const s=document.createElement('select');s.className=cls;opts.forEach(o=>{const e=document.createElement('option');e.value=o.v??o;e.textContent=o.t??o;s.appendChild(e)});if(v)s.value=v;return s};
-function rowEl(kind,d){const r=document.createElement('div');r.className='row '+kind;
- if(kind=='fig'){r.append(sel(L.figur_turleri,d.tur,'tur'),sel(L.insan_alt.concat(L.hayvan_alt),d.alt,'alt'))}
- else{r.append(sel(L.nesneler.map(n=>({v:n.id,t:n.tr})),d.id,'oid'));const t=document.createElement('input');t.placeholder="diğer ise yazın";t.className='metin';t.value=d.metin||'';r.append(t)}
- r.append(sel(L.bolgeler,d.bolge,'bolge'),sel(L.kesinlik,d.kesinlik,'kes'));
- if(kind=='fig'){const e=document.createElement('input');e.placeholder='görünür eylem';e.className='feylem';e.value=d.eylem||'';r.append(e)}
- const x=document.createElement('button');x.textContent='×';x.onclick=()=>r.remove();r.append(x);return r}
-const addFig=(d={})=>$('fig').append(rowEl('fig',d)),addObj=(d={})=>$('obj').append(rowEl('obj',d));
-function checks(box,opts,vals){box.innerHTML='';opts.forEach(o=>{const l=document.createElement('label');l.innerHTML=`<input type=checkbox value="${o}" ${vals.includes(o)?'checked':''}> ${o} `;box.append(l)})}
-const vals=box=>[...box.querySelectorAll('input:checked')].map(i=>i.value);
-function collect(tamam){return{tamam,figurler:[...document.querySelectorAll('.row.fig')].map(r=>({tur:r.querySelector('.tur').value,alt:r.querySelector('.alt').value,bolge:r.querySelector('.bolge').value,kesinlik:r.querySelector('.kes').value,eylem:r.querySelector('.feylem').value})),
- nesneler:[...document.querySelectorAll('.row.obj')].map(r=>({id:r.querySelector('.oid').value,metin:r.querySelector('.metin').value,bolge:r.querySelector('.bolge').value,kesinlik:r.querySelector('.kes').value})),
- mekan:$('mekan').value,cevre:vals($('cevre')),renkler:vals($('renk')),eylem:$('eylem').value,not:$('not').value}}
-async function load(id){cur=id;$('title').textContent='Çizim '+id;$('msg').textContent='';$('im').src='/img/'+id;
- const a=await (await fetch('/api/ann/'+id)).json();$('fig').innerHTML='';$('obj').innerHTML='';(a.figurler||[]).forEach(addFig);(a.nesneler||[]).forEach(addObj);
- $('mekan').value=a.mekan||'belirsiz';checks($('cevre'),L.cevre_ogeleri,a.cevre||[]);checks($('renk'),L.renkler,a.renkler||[]);$('eylem').value=a.eylem||'';$('not').value=a.not||'';nav()}
-function nav(){$('nav').innerHTML='';items.forEach(i=>{const b=document.createElement('button');b.textContent=i.id.slice(1);b.className=(i.tamam?'done ':'')+(i.id==cur?'cur':'');b.onclick=()=>load(i.id);$('nav').append(b)})}
-async function save(tamam){const r=await fetch('/api/ann/'+cur,{method:'POST',body:JSON.stringify(collect(tamam))});const j=await r.json();
- if(r.ok){$('msg').textContent='kaydedildi';items.find(i=>i.id==cur).tamam=tamam;nav()}else $('msg').textContent='Hata: '+j.hata.join('; ')}
-(async()=>{const j=await (await fetch('/api/list')).json();L=j.lex;items=j.items;$('mekan').replaceWith(Object.assign(sel(L.mekan,'belirsiz'),{id:'mekan'}));load((items.find(i=>!i.tamam)||items[0]).id)})();
-</script></html>"""
+PAGE_FILE = Path(__file__).with_name("annotate_page.html")
 
 
 def main(argv=None):
@@ -159,7 +138,10 @@ def main(argv=None):
         sys.exit("--side eval/all için --allow-eval gerekir (değerlendirme çizimleri pilot aşamasında kapalı)")
     if not ANNOTATOR.match(a.annotator):
         sys.exit("anotatör adı: küçük harf/rakam/_ (en çok 16)")
-    srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(a.annotator, a.side))
+    try:
+        srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(a.annotator, a.side))
+    except OSError as e:
+        sys.exit(f"Port {a.port} kullanılamıyor ({e}). Başka bir süreç kullanıyor olabilir; --port 8770 gibi başka bir port verin.")
     print(f"Anotasyon aracı: http://127.0.0.1:{a.port}/  (anotatör {a.annotator}, taraf {a.side}); durdurmak için Ctrl+C")
     srv.serve_forever()
 
