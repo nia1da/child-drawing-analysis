@@ -38,6 +38,23 @@ class TestScan(unittest.TestCase):
         self.assertTrue(scan_text("src/server.py", '"image/png"  # 0K51AB12'))
         self.assertTrue(scan_text("src/server.py", '"image/png"\nBenutzer: x'))
 
+    def test_evasion_variants_blocked(self):
+        # doğrulayıcı bulguları (2026-12-07): boşluk, kısa ilk eleman, URL-güvenli base64, anahtardan bağımsız yük, büyük harf, ek MIME
+        for text in ['"image/png": " iVBORw0KGgoAAAANSUhEUgAAAAUA"', '"image/png": [\n"\\n",\n"iVBORw0KGgo"]',
+                     '"image/png",\n"iVBORw0KGgoAAAA"', '"image/png": "iVBOR-_Zz0123"', 'blob = "iVBORw0KGgoAAAANSUhEUg"',
+                     'x = "/9j/4AAQSkZJRgABAQAA"', "gif = 'R0lGODlhAQABAIAA'", "DATA:IMAGE/PNG;BASE64,AAAA", "data:image/webp;base64,AAAA",
+                     "data:image/svg+xml;base64,AAAA", "Benutzer : someone"]:
+            self.assertTrue(scan_text("out.json", text), text)
+
+    def test_binary_extensions(self):
+        import check_no_student_data as c
+        for ext in (".gif", ".webp", ".bmp", ".heic"):
+            self.assertTrue(ext in c.BINARY_EXT)
+
+    def test_no_false_positive_on_plain_code_and_text(self):
+        self.assertEqual(scan_text("src/a.py", 'MIME = "image/png"\nname = "iVBOR"\nx = 12345678'), [])
+        self.assertEqual(scan_text("docs/a.md", "Content-Type: image/jpeg ile gönderilir; data URI kullanılmaz."), [])
+
     def test_data_folder_path(self):
         self.assertTrue(scan_text("data/handwriting/fd_lex/manifests/pages.csv", "x"))
 

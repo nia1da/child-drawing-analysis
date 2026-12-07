@@ -13,11 +13,13 @@ CODE = re.compile(r"\b[0-9][KkHh]\d{2}[A-Za-z]{2}\d{0,3}\b")        # örn. 0K51
 # Diğer dosyalarda MIME türü yazmak (ör. HTTP Content-Type sabiti) meşrudur: orada yalnız MIME anahtarına bağlı base64 yükü
 # (`"image/png": "iVBORw0K..."`, çok satırlı liste biçimi dahil) ya da `data:image/...;base64` URI'si ihlaldir.
 IMAGE_OUT_NOTEBOOK = re.compile(r'"image/(png|jpeg|jpg)"|data:image/(png|jpeg);base64')
-IMAGE_OUT = re.compile(r'"image/(png|jpeg|jpg)"\s*:\s*(\[\s*)?"[A-Za-z0-9+/=\\]{8,}|data:image/(png|jpeg);base64')
-USER_LINE = re.compile(r"Benutzer:\s*\S+")
+IMAGE_OUT = re.compile(r'"image/(png|jpeg|jpg)"\s*:\s*(\[\s*)?"\s*[A-Za-z0-9+/=_\\-]{8,}|data:image/[a-z0-9.+-]+;base64', re.I)
+# MIME anahtarından bağımsız görüntü sihirli baytlarının base64 başlangıçları (PNG, JPEG, GIF, WEBP); her dosyada, ipynb dahil
+IMAGE_MAGIC = re.compile(r"iVBORw0KGgo|/9j/4[AQ]|R0lGOD[lh]|UklGR[A-Za-z0-9+/]{4}V0VCU")
+USER_LINE = re.compile(r"Benutzer\s*:\s*\S+")
 FORBIDDEN_PATH = re.compile(r"(^|/)data/handwriting/")
 # desenleri/örnek ihlalleri içeren dosyalar ve eski KIDO arşiv notebook'u (herkese açık KIDO görüntüleri, base64 gürültüsü yanlış pozitif verir)
-BINARY_EXT = (".png", ".jpg", ".jpeg", ".pdf", ".zip", ".xlsx", ".tif", ".tiff")
+BINARY_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp", ".heic", ".pdf", ".zip", ".xlsx", ".tif", ".tiff")
 BINARY_ALLOWED = ("docs/el_yazisi_prototip/", "docs/el_yazisi_ornek_rapor/")  # yalnız sentetik demo görselleri
 SKIP = {"tools/check_no_student_data.py", "tests/test_check_no_student_data.py", "notebooks/grad_proj.ipynb"}
 
@@ -28,7 +30,8 @@ def scan_text(name, text):
     if FORBIDDEN_PATH.search(name):
         out.append((name, "veri klasörü staged: data/handwriting/"))
     image_pat = IMAGE_OUT_NOTEBOOK if name.lower().endswith(".ipynb") else IMAGE_OUT
-    for pat, label in [(CODE, "öğrenci kodu deseni"), (image_pat, "gömülü görüntü çıktısı"), (USER_LINE, "kapak kullanıcı satırı")]:
+    for pat, label in [(CODE, "öğrenci kodu deseni"), (image_pat, "gömülü görüntü çıktısı"), (IMAGE_MAGIC, "gömülü görüntü verisi (base64)"),
+                       (USER_LINE, "kapak kullanıcı satırı")]:
         m = pat.search(text)
         if m:
             out.append((name, f"{label}: {m.group(0)[:30]!r}"))
