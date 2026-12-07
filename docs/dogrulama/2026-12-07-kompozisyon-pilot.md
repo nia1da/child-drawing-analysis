@@ -17,3 +17,7 @@ Kapsam: commit 29c3373 (`src/composition/`, testler, veri denetimi değişikliğ
 
 Geçenler: testler (ana ortam 253 OK, VLM ortamı 15 OK), pilot yalnız dev okur, `Texts/` kullanılmaz, git'e çocuk verisi girmemiş (150 dosya adı terimi `git log --all -p` ve izlenen dosyalarda 0 isabet), örneklem özellikleri (50/15/35, 50 öğrenci, okul ayrık, seed 42), belgelerde yapılmamış deney iddiası yok.
 Yeniden doğrulama: yeni testler (VLM ortamı 20, veri denetimi 11) geçti; tam yeniden doğrulayıcı koşusu pilot sonuçlarından sonra.
+
+## İkinci geçiş (pilot sonuçları sonrası, 2026-12-07)
+**Hüküm: GEÇTİ.** Önceki bulguların düzeltildiği doğrulandı (istem v2 koşudan önce commit'liydi; `annotate` varsayılanı dev; veri denetimi eski her deseni hâlâ yakalıyor, kapsamı genişledi; tek fark ipynb dışı çıplak MIME sabitinin geçmesi, bilinçli). 05'teki sayılar `runs/` dosyalarından yeniden hesaplanarak teyit edildi (şema 0/8/9 of 15; medyan süre 18,37/30,16/28,74 sn; tepe VRAM 5,06/3,52/3,59 GB; tutarlılık bölge 0/33, 6/109, 1/112, renk 37/56, 24/61, 9/53). Anotasyon gerektiren metrik hesaplanmış gibi sunulmamış; tutarlılık "doğruluk" diye sunulmamış, dairesellik uyarısı var; 35 değerlendirme çizimine erişim yolu yok (`runs/` yalnız dev); çocuk verisi harici servise gitmiyor; git'te çocuk verisi/ağırlık yok; testler: ana ortam 261 OK (3 atlandı), VLM ortamı 21 OK.
+Düşük şiddetli belge bulguları (kararlar/plan bayat, durum risk satırı, 06 §2/§3 ve sha kaydı, 07 T1) düzeltildi; `model_revizyonu` sonraki koşu özetlerine yazılacak.

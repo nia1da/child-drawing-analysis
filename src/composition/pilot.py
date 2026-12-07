@@ -74,7 +74,9 @@ def run_vlm(model_name, mode, prompt_version, limit=None):
         records.append(rec)
         (run / f"{cid}.json").write_text(json.dumps(rec, ensure_ascii=False, indent=1), encoding="utf-8")
         print(cid, f"{dt:.1f}s", "şema OK" if not errs else f"şema HATA {errs[:1]}", flush=True)
-    return summarize(records, load_s, load_vram), run
+    summary = summarize(records, load_s, load_vram)
+    summary["model_revizyonu"] = sha
+    return summary, run
 
 
 def run_rule():

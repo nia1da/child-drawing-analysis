@@ -27,7 +27,7 @@ Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **Ölçülen (dev 15, tek koşu, istem v2; `05_sonuclar.md`):** şema uyumu B1 SmolVLM2 0/15, B2 Qwen3-VL-4B nf4 8/15, C (hibrit) 9/15 (eşik ≥ 0,95: hiçbiri sağlamadı); medyan süre 18,4 / 30,2 / 28,7 sn; tepe VRAM 5,06 / 3,52 / 3,59 GB; yasak sözcük 0. Ölçüm tutarlılığı (insan referansı değil): C'de pikselde desteği olmayan renk beyanı %17, B2'de %39 (C'ye olgular istemde verildi; kısmen yapı gereği). Hiçbir yaklaşım ileri etiketleme için aday değil.
 - **Ölçüm yapılmayanlar:** halüsinasyon, kapsama, renk/yerleşim doğruluğu, nesne F1: **anotasyon yok**, hesaplanmadı. İkinci anotatör yok: uyum ölçülemez (sınırlama).
 - **Bekleyen:** kullanıcının 15 geliştirme çizimini anotasyonu (araç hazır), sonra `evaluate.py` (yazılmadı).
-- **Engeller/riskler:** disk (C: ≈ 9 GB boş; modeller sırayla, önbellek `data/composition/hf_cache` iş bitince silinir); bitsandbytes nf4 yüklemesi ilk B2 koşusunda doğrulanacak.
+- **Engeller/riskler:** disk (modeller sırayla; önbellek `data/composition/hf_cache` iş bitince silinir); bitsandbytes nf4 yüklemesi doğrulandı (B2/C koştu); SmolVLM2 yüklemesinde bir kez Windows sayfalama dosyası hatası (os error 1455) görüldü, bellek baskısı geçince tekrarlanmadı. Disk: C: ≈ 13 GB boş.
 - **Sıradaki kesin adım:** (1) kullanıcı 15 dev çizimi anotasyonu (komut `anotasyon_kilavuzu.md`); (2) `evaluate.py` yazılır (halüsinasyon, kapsama, renk/yerleşim; yalnız anotasyon sonrası); (3) şema uyumu için istem/şema iyileştirmesi kararı (ör. renk üst sınırı, kısıtlı kod çözme) kullanıcıdan. Qwen3-VL-4B önbelleği yerelde duruyor (`data/composition/hf_cache`, 8,3 GB; SmolVLM2 silindi). 35 değerlendirme çizimi hâlâ kapalı.
 
 ## Son biten iş

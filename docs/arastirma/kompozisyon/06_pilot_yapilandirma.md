@@ -1,4 +1,4 @@
-# 06. Pilot yapılandırması ve protokol eki (sürüm 1.1, 2026-12-07; koşudan ÖNCE yazıldı)
+# 06. Pilot yapılandırması ve protokol eki (sürüm 1.1, 2026-12-07; §1–8 koşudan önce, §9 ve sonrası koşu sırasında/sonrasında eklendi)
 
 Kullanıcı onayı (2026-12-07): protokol sürüm 1 ve başarı eşikleri onaylandı; hazırlık + yalnız **15 geliştirme çizimi** üzerinde pilot.
 **35 değerlendirme çizimi bu aşamada açılmaz** (`pilot.py` yalnız `taraf == dev` okur); optimizasyonda kullanılmaz. İnce ayar yok.
@@ -11,18 +11,18 @@ Kullanıcı onayı (2026-12-07): protokol sürüm 1 ve başarı eşikleri onayla
 | microsoft/Florence-2-large | 21a599d414… | mit | 0,78 B | 3,11 GB |
 | Qwen/Qwen2.5-VL-3B-Instruct | 66285546d2… | **etiket yok** (yalnız qwen-research LICENSE dosyası) | 3,75 B | 7,51 GB |
 | Qwen/Qwen2.5-VL-7B-Instruct | cc59489813… | apache-2.0 | 8,29 B | 16,58 GB (8 GB'a nf4 ile sığması olası, bu çalışmada denenmedi) |
-Önceki belgelerdeki "Qwen2.5-VL-7B lisansı belirsiz" notu çözüldü: kart etiketi Apache-2.0; 3B ise Apache-2.0 değil. Tam sha'lar koşuda `summary` yanında kaydedilir.
+Önceki belgelerdeki "Qwen2.5-VL-7B lisansı belirsiz" notu çözüldü: kart etiketi Apache-2.0; 3B ise Apache-2.0 değil. Tam sha'lar `deney_kaydi.md`'de; sonraki koşuların `summary_*.json`'una `model_revizyonu` yazılır (ilk üç koşu özetinde yok).
 Kullanılan sürüm = indirme anındaki `main` revizyonu; koşu kaydına tam sha yazılır.
 
 ## 2. Ortam (ana ortama dokunulmadı)
 `.venv-vlm/` (git'e girmez; Python 3.12, torch 2.11.0+cu128, `requirements-vlm.txt`: transformers 5.26.0, bitsandbytes 0.50.2, accelerate 1.16.0, jsonschema).
-`torch.cuda.is_available() == True` (RTX 4060 8 GB, Windows). bitsandbytes 0.50.2 Windows'ta içe aktarıldı; nf4 yükleme çalışırlığı ilk koşuda doğrulanır (aşağıda sonuç).
-Model önbelleği `data/composition/hf_cache` (disk: C: ≈ 16 GB boş → iki büyük modeli aynı anda tutmayız; sırayla indirilir, işi biten model önbelleği silinir).
+`torch.cuda.is_available() == True` (RTX 4060 8 GB, Windows). bitsandbytes 0.50.2 Windows'ta içe aktarıldı; nf4 yükleme **doğrulandı** (Qwen3-VL-4B, koşu 2026-12-07; sonuç `05_sonuclar.md`). `use_kernels=False` (Hub kernel kodu çalıştırılmaz).
+Model önbelleği `data/composition/hf_cache` (disk: C: başta ≈ 16 GB boştu, koşu sonunda ≈ 13 GB → iki büyük modeli aynı anda tutmayız; sırayla indirilir, işi biten model önbelleği silinir).
 GPU deneyleri başka worktree ile eş zamanlı yürütülmez (koşu öncesi `nvidia-smi` ve çalışan python işlemleri kontrol edilir).
 
 ## 3. Yaklaşımlar (pilotta)
 - **A:** `rule.rule_summary` (26 ölçüm + ton bölmesi → renk adı + dolu bölge listesi). Semantik alan yok.
-- **B1:** SmolVLM2-2.2B bf16. **B2:** Qwen3-VL-4B nf4 (bnb, compute bf16). İstem `prompts/v1.txt`, `do_sample=False`, `max_new_tokens=700`, seed 42, tek istem sürümü; **geliştirme çizimlerinde istem değişirse yeni sürüm (v2…) ve değişiklik kaydı**.
+- **B1:** SmolVLM2-2.2B bf16. **B2:** Qwen3-VL-4B nf4 (bnb, compute bf16). İstem `prompts/v2.txt` (v1 hiç koşulmadı; bkz. §9), `do_sample=False`, `max_new_tokens=700`, seed 42, tek istem sürümü; **geliştirme çizimlerinde istem değişirse yeni sürüm (v2…) ve değişiklik kaydı**.
 - **C:** B ile aynı model + istemin sonuna **ölçümden gelen olgular** (mevcut tonlar, ink içeren bölgeler) eklenir; çıktı aynı şema. Sonraki adımda post-hoc tutarlılık denetimi (VLM bölgesi boşsa/rengi pikselde yoksa işaret) ayrı raporlanır.
 - **Florence-2 (D) fizibilite:** küçük pilot (≤ 15 geliştirme çizimi) yalnız B/C sonuçlarından sonra, kullanıcı onayıyla; `trust_remote_code` gerektirir (transformers 5.x uyumu doğrulanmadı) → ayrı risk notu.
 

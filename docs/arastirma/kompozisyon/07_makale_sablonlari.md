@@ -2,7 +2,7 @@
 
 **Boş şablonlar.** Hücreler yalnız anotasyon ve ilgili koşu tamamlanınca doldurulur; "–" = henüz ölçülmedi. Pilot n küçük: oranlar için Wilson aralığı ya da "betimsel, GA yok" notu; literatür sayıları bu tablolara girmez.
 
-## T1. Hesaplama ve çıktı güvenilirliği (anotasyon gerektirmez; dev 15 dolu: bkz. 05)
+## T1. Hesaplama ve çıktı güvenilirliği (anotasyon gerektirmez; dolu değerler `05_sonuclar.md` §1'de, makale tablosuna oradan aktarılır)
 | Yaklaşım | Model | Nicemleme | Şema uyumu | Tepe VRAM (GB) | Süre medyan (sn) | Yükleme (sn) |
 |---|---|---|---|---|---|---|
 
