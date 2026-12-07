@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "kompozisyon_ozeti taslak (surum 0)",
+  "type": "object",
+  "required": ["surum", "kaynak", "semantik", "olcumler", "belirsiz"],
+  "properties": {
+    "surum": {"const": 0},
+    "kaynak": {"type": "object", "required": ["yaklasim", "model", "model_surumu"],
+      "properties": {"yaklasim": {"enum": ["A", "B", "C", "D"]}, "model": {"type": ["string", "null"]}, "model_surumu": {"type": ["string", "null"]}}},
+    "semantik": {
+      "description": "Model gozlemleri; olcum degildir, dogrulanmamistir. Guven skoru alani yok.",
+      "type": "object",
+      "properties": {
+        "figurler": {"type": "array", "items": {"type": "object", "required": ["tur", "yerlesim"],
+          "properties": {"tur": {"enum": ["insan", "hayvan", "belirsiz_figur"]}, "alt_tur": {"type": ["string", "null"]},
+            "yerlesim": {"$ref": "#/$defs/yerlesim"}, "gorunur_eylem": {"type": ["string", "null"]}, "renkler": {"type": "array", "items": {"type": "string"}}}}},
+        "nesneler": {"type": "array", "items": {"type": "object", "required": ["ad", "yerlesim"],
+          "properties": {"ad": {"type": "string"}, "yerlesim": {"$ref": "#/$defs/yerlesim"}, "renkler": {"type": "array", "items": {"type": "string"}}}}},
+        "sahne": {"type": "object", "properties": {"mekan": {"enum": ["ic_mekan", "dis_mekan", "belirsiz"]}, "cevre_ogeleri": {"type": "array", "items": {"type": "string"}}}}
+      }
+    },
+    "olcumler": {"description": "Deterministik; metrics.measure_image ciktisindan kopya, VLM'den gelmez", "type": "object"},
+    "belirsiz": {"type": "array", "items": {"type": "object", "required": ["aciklama"], "properties": {"aciklama": {"type": "string"}, "yerlesim": {"$ref": "#/$defs/yerlesim"}}}}
+  },
+  "$defs": {"yerlesim": {"enum": ["ust_sol", "ust_orta", "ust_sag", "orta_sol", "merkez", "orta_sag", "alt_sol", "alt_orta", "alt_sag", "birden_cok_bolge"]}}
+}

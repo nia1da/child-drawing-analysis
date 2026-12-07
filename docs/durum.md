@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
+Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
 
 ## Neredeyiz
 - **Aşama 1 (ince dilim):** bitti.
@@ -20,6 +20,13 @@ Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **Nihai model kesinleşti ve test çöküş kontrolü yapıldı (2026-12-05)**: `docs/sinif_duzeyi_nihai.md`, protokol `docs/plan_nihai_model.md`. C2 ham, tüm havuzla (9 228) tek eğitim (tohum 42, 8,8 dk), T = 1,6282389 (OOF'tan), checkpoint hash'i manifest'te (`docs/final_model/`). Test (1 632, iyimser, bağımsız genelleme DEĞİL, bir kez kullanıldı): MAE 1,036, QWK 0,713, ±1 0,751, ≥3 hata 0,079; hüküm: kaba pipeline hatası saptanmadı; T aktarımı makul (±1 kütlesi 0,767 / gözlenen 0,751). `predict_grade` API'si hazır (`src/grade/final.py`), kayıtlı sınıf içermez.
 - **Sınıf düzeyi model araştırması TAMAMLANDI (2026-12-05, kullanıcı onayıyla).** Nihai checkpoint ve manifest özel Drive model arşivine yedeklendi (SHA-256 doğrulandı; yalnız bu iki dosya). Tohumlar arası MAE SD'si artık deney özetinden (`sonuc_S_ozet.csv`) okunuyor (`final.seed_mae_sd`), koda sabit yazılı değil. CPU–GPU çıkarım farkları ölçüldü (n=500: medyan %99,4 aynı).
 - **Rapor entegrasyonu UYGULANDI (2026-12-05, kullanıcı onayıyla):** `report.py` `sinif_tahmini` (isteğe bağlı; CLI `--sinif-tahmini`, varsayılan kapalı), `src/grade/presentation.py`, 238 test geçti; doğrulayıcı ŞÜPHELİ → bulgular düzeltildi (`docs/dogrulama/2026-12-05-rapor-entegrasyonu.md`). Aşama 8 klinisyen turunda aralık/band metninin anlaşılırlığı. Test seti bir daha kullanılmaz; main'e merge yapılmadı.
+
+## Kompozisyon özeti araştırması (kido-development, 2026-12-07)
+- **Tamamlanan:** durum analizi, literatür özeti, aday model/donanım fizibilitesi, ön-protokol (RQ1–5, A–D, metrikler, ölçütler), şema taslağı: `docs/arastirma/kompozisyon/` (README'den başla). Plan.md Aşama 6'nın pilot öncülü.
+- **Aktif deney: yok.** Model indirilmedi, eğitim/çıkarım koşulmadı, ölçülmüş sonuç yok. `transformers`/`bitsandbytes` kurulu değil.
+- **Bulgu:** 26 ölçüm sayfa düzeyi kompozisyon/renk için kullanılır; figür/nesne/sahne/eylem ölçümlerden türetilemez (yalnız VLM/dedektör). Literatürde çocuk çizimi için VLM nesne-doğruluğu kıyası bulunamadı (arama sınırlı).
+- **Engeller/riskler:** Qwen2.5-VL-3B lisansı kısıtlı (qwen-research), 7B etiketi belirsiz; Qwen3-VL-4B bf16 8 GB'a sığmaz (4-bit gerekir); Windows'ta bitsandbytes CUDA kurulumu doğrulanmadı; anotatör (kullanıcı + ikinci kişi) gerekli.
+- **Sıradaki kesin adım (kullanıcı onayı bekliyor):** örneklem seçimi (N=50: 15 geliştirme/35 değerlendirme, yalnız train) ve anotasyon şemasını/sözlüğünü dondurma; sonra A taban, B pilot. Belge düzeltmeleri: plan.md/durum.md'deki eski "onay bekliyor/beklemede" ifadeleri bu oturumda güncellendi.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
@@ -49,7 +56,7 @@ Son güncelleme: 2026-12-05. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 1. **İlk uçtan uca dilim** planı (plan modunda): ortak modül JSON sözleşmesi (`modul`, durum, ölçümler, kalite, not), Gradio
    arayüz iskeleti (taslak: görüntü modülünü gösterir), Yazı ve Konuşma modüllerinin ilk ölçümleri. Plan.md'deki aşama sırası
    (arayüz aşama 7'deydi) bu plan onaylanınca güncellenir. Kullanıcı Yazı/Konuşma veri setlerini inceliyor.
-2. Sınıf düzeyi tahmini (aşama 3'ün kalanı) beklemede. Dikkat: betimleyici dil (gelişimsel gerilik ima edilmez, ⚠ yok); normlar
+2. (Sınıf düzeyi modeli araştırması tamamlandı 2026-12-05; ek iş yok.) Genel dikkat: betimleyici dil (gelişimsel gerilik ima edilmez, ⚠ yok); normlar
    sınıfa göre olduğu için döngüsel doğrulama riski; test setini yeniden kullanmak ayrı karar; yeni model gerekirse okul
    bazında bölme kararı önce; cinsiyet girdi değil.
 3. Küçük işler: okul bazında sızıntı ölçümü, aşama 0 veri denetimi notlarını tek belgede toplamak.
