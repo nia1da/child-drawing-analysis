@@ -57,3 +57,12 @@ Görev (mutlu/üzgün) yalnız denge için; analiz değişkeni değil, VLM'ye ve
 
 ## 8. Anotasyon aracı
 `python -m src.composition.annotate --annotator <ad> --side dev` → `http://127.0.0.1:8765/` (yalnız yerel; model çıktısı gösterilmez; sözlük `lexicon.json` v1: figür (insan/hayvan/belirsiz_figur), 21 nesne kategorisi, mekân, çevre ögeleri, renkler, 3x3 bölge, her öğe için `kesin`/`belirsiz`, görünür eylem). Kayıt `data/composition/annotations/<ad>/cXX.json`. İlk iş: **15 geliştirme çizimi**.
+
+## 9. Doğrulayıcı sonrası değişiklikler (2026-12-07; koşudan önce)
+Doğrulayıcı hükmü ŞÜPHELİ (engelleyici bulgu yok; rapor `docs/dogrulama/2026-12-07-kompozisyon-pilot.md`). Düzeltmeler:
+- **İstem v2** (`prompts/v2.txt`; v1 hiç koşulmadı, dosya geçmiş için duruyor): v1'deki "interpret / feelings / personality" ifadeleri protokol 04 §2 sözcük kısıtını çiğniyordu ve yasak-sözcük denetimini şişirecekti; v2 yalnız "plain physical terms" der. Testle istemde yasak sözcük ve "child" yok. `cocuk` bir **Türkçe şema kimliği** (insan alt türü: cocuk/yetiskin/belirsiz); istem metninde İngilizce "child" geçmez. Bu ayrım protokol 04 §2'ye açık not olarak işlendi.
+- `annotate.py` varsayılanı `--side dev`; eval/all yalnız `--allow-eval` ile. Doğrulama `cevre` ve `alt` alanlarını da denetler.
+- A'nın `siyah` kuralı (belgelenmemişti): koyu ton oranı > 0,5 ise renk listesine `siyah` eklenir (`rule.BLACK_DARK_SHARE`). A hiçbir zaman kahverengi, gri, pembe (ton bölmesinden ayrışmaz) üretmez; sınırlama.
+- Testler eklendi: `rule.py`, `hybrid_prompt`, `pilot.summarize` kenar durumu, veri denetimi kaçış varyantları.
+- Veri denetimi (ayrı commit): ipynb dışı yük deseni boşluk/URL-güvenli base64/`;base64` her alt türe genişledi; anahtardan bağımsız PNG/JPEG/GIF/WEBP base64 başlangıçları her dosyada (ipynb dahil) aranır; kapak kullanıcı satırının iki nokta öncesi boşluklu biçimi; `.gif .webp .bmp .heic` ikili uzantı listesinde. İzlenen 185 dosyada yanlış pozitif yok.
+- Bilinen kalan: 04 §7'deki "istem kod yazmadan önce commit" sırası ilk koşu için kanıtlanamıyor (istem v1, kodla aynı commit'lerde); v2 koşudan önce ayrı commit'lenir.
