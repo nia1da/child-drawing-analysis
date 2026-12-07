@@ -228,3 +228,4 @@ kido_dataset
 
 # macOS
 .DS_Store
+.venv-vlm/

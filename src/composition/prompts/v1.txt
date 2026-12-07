@@ -1,0 +1,14 @@
+You are looking at a scanned drawing on paper. Describe ONLY what is visibly drawn. Do not interpret, do not guess feelings, intentions, personality or meaning. If you are not sure what something is, put it in "unclear" instead of guessing; leaving things out is better than inventing them.
+
+Use a 3x3 grid over the image to say where things are. Region ids: ust_sol, ust_orta, ust_sag (top row, left to right), orta_sol, merkez, orta_sag (middle row), alt_sol, alt_orta, alt_sag (bottom row), or birden_cok_bolge if the item clearly spans most of the page.
+
+Answer with ONE JSON object and nothing else, with exactly these keys:
+{
+ "figures": [ {"type": "human|animal|unclear_figure", "subtype": string or null, "region": <region id>, "visible_action": string or null} ],
+ "objects": [ {"id": <object id>, "text": string or null, "region": <region id>} ],
+ "scene": {"setting": "ic_mekan|dis_mekan|belirsiz", "elements": [ "gokyuzu|zemin_cizgisi|arka_plan_boyali|cerceve_sinir" ] },
+ "colors": [ <up to 4 dominant colors from: kirmizi, turuncu, sari, yesil, mavi, mor, pembe, kahverengi, siyah, gri> ],
+ "unclear": [ {"description": string, "region": <region id>} ]
+}
+Allowed object ids: ev_bina (house or building), agac (tree), cicek (flower), gunes (sun), ay_yildiz (moon or star), bulut (cloud), yagmur_kar (rain or snow), deniz_su (sea, lake or river), dag (mountain or hill), cimen (grass or plant), yol (road or path), tasit (vehicle), top_oyuncak (ball, toy or kite), balon (balloon), kalp (heart), mobilya (furniture), pencere_kapi (window or door), yiyecek (food), hediye_kitap (gift, book or school item), yazi (written text or numbers), diger (anything else; describe it in "text").
+For a human figure, subtype is one of cocuk, yetiskin, belirsiz; for an animal use kedi, kopek, kus, balik, kelebek, at, inek or diger_hayvan. "visible_action" is only a physical action you can see (for example "holding a ball"), otherwise null. List every figure and every object you can recognise; use empty lists when there are none.
