@@ -5,6 +5,12 @@ import unittest
 import numpy as np
 from PIL import Image
 
+try:
+    import jsonschema  # noqa: F401
+    HAS_JSONSCHEMA = True
+except ImportError:  # yalnız .venv-vlm'de kurulu
+    HAS_JSONSCHEMA = False
+
 from src.composition import rule, vlm
 
 
@@ -44,6 +50,7 @@ class RuleTest(unittest.TestCase):
         self.assertIn("hues present: mavi", out)
         self.assertIn("merkez, alt_orta", out)
 
+    @unittest.skipUnless(HAS_JSONSCHEMA, "jsonschema yok (VLM ortamı)")
     def test_prompts_have_no_emotion_words(self):
         from src.composition import schema
         for v in ("v2",):
@@ -56,6 +63,7 @@ if __name__ == "__main__":
 
 
 class ConsistencyTest(unittest.TestCase):
+    @unittest.skipUnless(HAS_JSONSCHEMA, "jsonschema yok (VLM ortamı)")
     def test_claim_check(self):
         from src.composition.consistency import claim_check
         rule_ = {"dolu_bolgeler": ["merkez"], "renkler": ["mavi", "siyah"]}
