@@ -60,6 +60,7 @@ def run_vlm(model_name, mode, prompt_version, limit=None):
     t0 = time.perf_counter()
     model, processor = vlm.load_model(model_name)
     load_s, load_vram = time.perf_counter() - t0, torch.cuda.max_memory_allocated() / 1e9
+    sha = getattr(model.config, "_commit_hash", None)  # model revizyonu (tekrarlanabilirlik)
     run = LOCAL / "runs" / f"{model_name}_{mode}_{prompt_version}"
     run.mkdir(parents=True, exist_ok=True)
     records = []
