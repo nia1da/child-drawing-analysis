@@ -31,9 +31,41 @@ VLM beyanlarının deterministik ölçümle (A) çelişki sayısı. Şema ihlali
 | C (B2 + olgular) | 1 / 112 (0,009) | 9 / 53 (0,17) |
 Dikkat: (i) C istemine bu renkler ve dolu bölgeler **verildi**; düşüş kısmen yapı gereğidir (model olguları kopyalayabilir), doğruluk kanıtı değildir. Gerçek katkı ancak insan referansıyla (T4) ve semantik doğrulukta nesne F1'in korunmasıyla ölçülür. (ii) B1'in düşük bölge çelişkisi, bölge beyanlarının azlığından (33; şemaya uymayan çıktılar) gelir. (iii) Renk çelişkisi oranı, modellerin 4'ten fazla renk yazma eğiliminden etkilenir.
 
-## 3. Hesaplanmayanlar (neden)
-Halüsinasyon oranı, nesne kapsama (recall), atlama, nesne P/R/F1, renk ve yerleşim doğruluğu, isabetli kaçınma: **insan anotasyonu bekleniyor** (15 dev çizimi, kullanıcı). Değerlendiriciler arası uyum (κ): ikinci anotatör yok → ölçülemez.
-Öğe sayıları (B1 ortalama 5,75 nesne/çizim; `unclear` 1,0/çizim) doğruluk değil, yalnız çıktı hacmidir.
+## 3. İnsan referanslı sonuçlar (dev 15; tek anotatör; `evaluate.py`)
+**Kapsam ve uyarılar (önce okuyun).** Referans: kullanıcının (a1) 15 geliştirme çizimi anotasyonu (46 kesin + 1 belirsiz nesne, 33 figür; 7 nesne serbest metinli `diger`). Tek anotatör: değerlendiriciler arası uyum (κ) **ölçülemez**. n = 15, güven aralıkları (çizim yeniden örnekleme, 2000 tekrar, seed 42) geniştir; bunlar **ön bulgu**dur, eşik kararı için değerlendirme kümesi (35, kapalı) gerekir. Anotatör yalnız belirgin nesneleri etiketledi; küçük ayrıntılar (pencere/kapı vb.) etiketlenmediyse model "halüsinasyon" sayılır: halüsinasyon oranı bu yüzden **üst sınır yönünde şişmiş** olabilir (aşağıdaki hata türlerine bakın). `diger` öğeleri kapalı sözlükle eşlenemediği için P/R dışındadır. Aşağıdaki satırlar şema uyumsuz çıktılar dahil, ayrıştırılabilen bütün çıktılar üzerindedir (B1: 15, B2: 15, C: 15); yalnız şema uyumlu alt küme ayrıca verilir.
+
+| Metrik | B1 SmolVLM2 | B2 Qwen3-VL-4B | C hibrit |
+|---|---|---|---|
+| Çizim sayısı (ayrıştırılan) | 15 | 15 | 15 |
+| Nesne precision (GA95) | 0,057 (0,00–0,25) | 0,422 (0,32–0,58) | 0,463 (0,37–0,60) |
+| Nesne recall, kesin referans (GA95) | 0,051 (0,00–0,13) | 0,897 (0,75–1,00) | 0,974 (0,93–1,00) |
+| Nesne F1 (mikro) | 0,054 | 0,574 | 0,628 |
+| Halüsinasyon oranı (GA95) | 0,943 (0,75–1,00) | 0,470 (0,32–0,60) | 0,439 (0,29–0,58) |
+| Fazla tekrar (kategori var, sayı aşıldı) | 0 | 9 | 8 |
+| Atlama oranı | 0,949 | 0,103 | 0,026 |
+| Sözlük dışı model kimliği (geçersiz öğe) | 9 | 3 | 5 |
+| Bölge tam / komşu (eşleşen, `birden_cok_bolge` hariç) | 0/1 | 0,385 / 0,846 (n=26) | 0,586 / 0,828 (n=29) |
+| Figür sayısı: model / referans / tür-eşleşen | 21 / 33 / 13 | 23 / 33 / 21 | 25 / 33 / 17 |
+| Renk Jaccard ort. (GA95) | 0,073 (0,03–0,11) | 0,223 (0,15–0,31) | 0,310 (0,24–0,38) |
+| Mekân doğru (ref. belirsiz olmayan 8) | 0/8 | 5/8 | 7/8 |
+| Çevre ögeleri Jaccard ort. | 0,367 | 0,150 | 0,217 |
+
+Yaklaşım A (kural) yalnız renk üretir: renk Jaccard ort. **0,391** (ton bölmesi; pembe/kahverengi/gri ayırt edilemez, bkz. 06 §3). Ortak alan (renk) sırası: A 0,391 > C 0,310 > B2 0,223 > B1 0,073 (hepsi n = 15, tek anotatör; A–C farkı için GA hesaplanmadı).
+
+Yalnız şema uyumlu alt küme (katı): B2 n = 8: precision 0,583, recall 0,955, halüsinasyon 0,278; C n = 9: precision 0,404, recall 0,955, halüsinasyon 0,500; B1 alt küme boş. Alt kümeler küçük ve seçilmiş (uyumlu çıktılar) olduğundan genellenmez.
+
+**Hata türleri (B2 / C, halüsinasyon sayısı; referansta kategorisi hiç olmayan öğeler).** Yazı 8 / 3, pencere-kapı 7 / 4, balon 4 / 5, yağmur-kar 4 / 4, bulut – / 7 (C), yol – / 3 (C), top-oyuncak 3 / 2, çiçek 3 / –. Pencere-kapı, yazı ve çim gibi küçük ayrıntılar anotatör ayrıntı düzeyine duyarlıdır; balon, yağmur-kar, top-oyuncak gibi öğelerin gerçek hata olma olasılığı daha yüksektir. Bunun ayrımı için çizim bazında insan incelemesi gerekir (yapılmadı). Atlananlar B2: ev-bina 1, ağaç 2, kalp 1; C: ev-bina 1.
+
+**Eşik karşılaştırması (ön; dev 15, tek anotatör; ileri çalışma ölçütleri 04 §6).**
+| Ölçüt | Eşik | B2 | C | Sonuç |
+|---|---|---|---|---|
+| Şema uyumu | ≥ 0,95 | 0,53 | 0,60 | sağlanmadı |
+| Halüsinasyon | ≤ 0,20 | 0,47 | 0,44 | sağlanmadı (anotatör ayrıntı düzeyi şişirme yönünde olabilir) |
+| Kesin-nesne recall | ≥ 0,50 | 0,90 | 0,97 | sağlandı |
+| Yasak içerik | 0 | 0 | 0 | sağlandı |
+| Tepe VRAM | ≤ 7 GB | 3,5 | 3,6 | sağlandı |
+| Medyan süre | ≤ 30 sn | 30,2 | 28,7 | B2 sınırda aşıldı, C sağlandı |
+Hiçbir yaklaşım bütün ölçütleri sağlamadı: protokol 04 §6 gereği **ileri etiketlemeye aday değil**; sonuç "bu yöntem klinik rapora girmez, yalnız araştırma notu" şeklinde yazılır. C > B hibrit katkısı (renk/yerleşim): renk Jaccard 0,310 vs 0,223, yerleşim tam eşleşme 0,586 vs 0,385; ancak GA'lar örtüşüyor ve C'ye ölçülen olgular istemde verildi (kısmen kopyalama), n = 15: **kanıtlanamadı**. Okuma önerisi: kesin-nesne recall yüksek (0,90–0,97) iken precision düşük; asıl sorun şema/sözlük disiplini ve fazlalık nesnelerdir.
 
 ## 4. Ablation, hata analizi, hesaplama maliyeti
-Ablation (A–B–C farkı, istem sürümleri), nesne düzeyi hata analizi: anotasyon sonrası. Hesaplama maliyeti: yukarıdaki tablo; B2/C eklenecek.
+Ablation (A–B–C farkı, istem sürümleri) tek istem sürümüyle (v2) sınırlıdır; nesne düzeyi hata analizi yukarıda kategori sayımıyla verildi, çizim bazında inceleme yapılmadı. Hesaplama maliyeti: yukarıdaki tablo; B2/C eklenecek.
