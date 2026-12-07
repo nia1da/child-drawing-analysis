@@ -5,3 +5,4 @@ Komutlar, yapılandırmalar, seed'ler, model revizyonları ve çıktı konumlar�
 | Tarih | Kimlik | Komut | Model/sha | İstem | Seed | Çıktı | Not |
 |---|---|---|---|---|---|---|---|
 | 2026-12-07 | örneklem v1 | `.venv/Scripts/python -m src.composition.sample` | – | – | 42 | `data/composition/sample.json` | 50 çizim (15 dev / 35 eval) |
+| 2026-12-07 | B1 dev 15 | `HF_HOME=data/composition/hf_cache HF_HUB_OFFLINE=1 .venv-vlm/Scripts/python -m src.composition.pilot --model smolvlm2 --mode B --prompt v2` | HuggingFaceTB/SmolVLM2-2.2B-Instruct @ be92141c8d0ceb98596a923c308ac2bbb4a7c466 (bf16) | v2 | 42 | `data/composition/runs/smolvlm2_B_v2/` + `summary_smolvlm2_B_v2.json` (yerel) | Önceki girişimler: (1) Windows sayfalama dosyası hatası (os error 1455) yükleme sırasında, (2) transformers Hub kernel çözümü çevrimdışı hata → `use_kernels=False`; ardından 2 çizimlik duman testi, sonra tam koşu. Şema uyumu 0/15 |

@@ -28,7 +28,8 @@ def load_model(name, revision=None):
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
     cfg = MODELS[name]
-    kwargs = {"dtype": torch.bfloat16, "device_map": {"": 0}}
+    # use_kernels=False: Hub'dan üçüncü taraf kernel kodu indirilip çalıştırılmaz (tekrarlanabilirlik, çevrimdışı çalışma)
+    kwargs = {"dtype": torch.bfloat16, "device_map": {"": 0}, "use_kernels": False}
     if cfg["quant"] == "nf4":
         kwargs["quantization_config"] = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
                                                            bnb_4bit_compute_dtype=torch.bfloat16)

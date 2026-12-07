@@ -24,7 +24,7 @@ Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 ## Kompozisyon özeti araştırması (kido-development, 2026-12-07)
 - **Onaylandı (kullanıcı, 2026-12-07):** protokol sürüm 1 ve başarı eşikleri; hazırlık + yalnız 15 geliştirme çizimi pilotu (35 değerlendirme çizimi kapalı).
 - **Tamamlanan:** `docs/arastirma/kompozisyon/` (README'den başla); VLM ortamı `.venv-vlm` (torch 2.11.0+cu128, transformers 5.26.0, bitsandbytes 0.50.2; CUDA çalışıyor); model kartları doğrulandı (06 §1); örneklem sabitlendi (50 = 15 dev + 35 eval, seed 42, yerel `data/composition/sample.json`); yerel anotasyon aracı (`anotasyon_kilavuzu.md`); veri denetimi yanlış alarmı çözüldü (51c8c3c, 96c099b); doğrulayıcı ŞÜPHELİ → düzeltildi (`docs/dogrulama/2026-12-07-kompozisyon-pilot.md`).
-- **Aktif deney:** B1 (SmolVLM2-2.2B, istem v2, dev 15) → sonra B2/C (Qwen3-VL-4B nf4). Sonuçlar bu dosyada ve `05_sonuclar.md`'de, ancak koşulduktan sonra.
+- **Ölçülen (dev 15, tek koşu):** B1 SmolVLM2-2.2B, istem v2: JSON ayrıştı 15/15, **şema uyumu 0/15** (eşik ≥ 0,95 sağlanmadı), yasak sözcük 0, süre medyan 18,4 sn, tepe VRAM 5,06 GB (`05_sonuclar.md`). **Aktif:** B2/C (Qwen3-VL-4B nf4) indiriliyor/koşulacak.
 - **Ölçüm yapılmayanlar:** halüsinasyon, kapsama, renk/yerleşim doğruluğu, nesne F1: **anotasyon yok**, hesaplanmadı. İkinci anotatör yok: uyum ölçülemez (sınırlama).
 - **Bekleyen:** kullanıcının 15 geliştirme çizimini anotasyonu (araç hazır), sonra `evaluate.py` (yazılmadı).
 - **Engeller/riskler:** disk (C: ≈ 9 GB boş; modeller sırayla, önbellek `data/composition/hf_cache` iş bitince silinir); bitsandbytes nf4 yüklemesi ilk B2 koşusunda doğrulanacak.
