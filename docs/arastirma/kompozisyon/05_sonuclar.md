@@ -84,5 +84,17 @@ Değişiklik yalnız istem (şema aynı; 04 deney kaydında koşudan önce commi
 | Piksel desteği olmayan renk beyanı | 24/61 | 16/51 | 9/53 | 7/51 |
 Yorum: v3 şema uyumunu belirgin artırdı (C: 9 → 14; eşik 0,95'in hemen altında, 14/15 = 0,933) ve sözlük dışı kimlikleri sıfırladı, süreyi ~%25 kısalttı. **Halüsinasyon oranı değişmedi** (GA'lar tamamen örtüşüyor; eşik ≤ 0,20 hâlâ çok uzak). Bedeli: figür sayısı yarıya düştü (kural 1 figürleri kısıtlıyor/atlatıyor olabilir; 33 referans figürün 11–13'ü), B'de recall 0,90 → 0,74. Halüsinasyonun asıl kaynağının (balon, yağmur-kar, bulut gibi tür tahmini hataları ve anotatör ayrıntı düzeyi) istemle giderilemediği görülüyor. Eşiklerin hiçbiri tamamlanmadı: ileri etiketlemeye aday yok. Not: bu kıyas aynı 15 çizimde ve v3, bu çizimlerin hata analiziyle ayarlandı; v3'ün üstünlüğü yeni veride doğrulanmadı.
 
+## 3c. Kısıtlı kod çözme (v3 istemi + şemaya zorlama; dev 15; Qwen3-VL-4B nf4)
+`lm-format-enforcer` 0.11.3 çekirdeği, `OUTPUT_SCHEMA`'ya `prefix_allowed_tokens_fn` ile (koşudan önce commit'lendi, `779491f`). İstem, şema, seed, `max_new_tokens = 700` aynı; tek koşu.
+| | B v3 | B v3 + kısıt | C v3 | C v3 + kısıt |
+|---|---|---|---|---|
+| Şema uyumu | 12/15 | 14/15 | 14/15 | **15/15** |
+| Nesne precision / recall | 0,433 / 0,744 | 0,439 / 0,744 | 0,463 / 0,949 | 0,463 / 0,949 |
+| Halüsinasyon oranı (GA95) | 0,537 (0,27–0,71) | 0,530 (0,27–0,71) | 0,438 (0,23–0,62) | 0,438 (0,23–0,62) |
+| Figür (model; tür-eşleşen) | 12; 10 | 12; 12 | 13; 11 | 13; 13 |
+| Renk Jaccard | 0,249 | 0,249 | 0,302 | 0,302 |
+| Medyan sn / tepe VRAM | 22,0 / 3,68 | 23,6 / 3,68 | 21,6 / 3,73 | 23,4 / 3,73 |
+Sonuç: kısıtlama beklendiği gibi **yalnız biçim güvencesi** verdi: C için şema uyumu 15/15 (≥ 0,95 eşiği sağlandı), içerik metrikleri (precision, recall, halüsinasyon, bölge, renk) pratikte aynı kaldı. B'de kalan 1 şema hatası (c27) bir uzunluk kesilmesi: kısıtlı üretim 700 belirteç sınırına kadar tekrarlı `unclear` girdisi yazdı, JSON kapanmadı (üretim sınırı artırılmadı: bu yeni bir yapılandırma olurdu). Kısıtlama süreyi ~1,5–1,8 sn artırdı (çizim başına); VRAM aynı. C + v3 + kısıt şimdi şema (1,00), yasak içerik (0), VRAM (3,7 GB), süre (~23 sn), kesin-nesne recall (0,95) ölçütlerini sağlıyor; **halüsinasyon ölçütünü (0,44 > 0,20) sağlamıyor**: 04 §6'ya göre ileri etiketlemeye aday değil. Halüsinasyonun anotatör ayrıntı düzeyinden ne kadarının geldiği çizim bazında incelenmedi. Aynı 15 çizimde, v3 ayarlanmış bir istem.
+
 ## 4. Ablation, hata analizi, hesaplama maliyeti
 Ablation (A–B–C farkı, istem sürümleri) tek istem sürümüyle (v2) sınırlıdır; nesne düzeyi hata analizi yukarıda kategori sayımıyla verildi, çizim bazında inceleme yapılmadı. Hesaplama maliyeti: yukarıdaki tablo; B2/C eklenecek.
