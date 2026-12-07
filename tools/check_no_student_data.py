@@ -9,7 +9,11 @@ import subprocess
 import sys
 
 CODE = re.compile(r"\b[0-9][KkHh]\d{2}[A-Za-z]{2}\d{0,3}\b")        # örn. 0K51AB12; 7-9 karakterli/bozuk kodlar dahil
-IMAGE_OUT = re.compile(r'"image/(png|jpeg|jpg)"|data:image/(png|jpeg);base64')
+# Gömülü görüntü: .ipynb dosyalarında çıktı anahtarı `"image/png"` tek başına yeter (notebook çıktısı sayılır; eski katı kural aynen).
+# Diğer dosyalarda MIME türü yazmak (ör. HTTP Content-Type sabiti) meşrudur: orada yalnız MIME anahtarına bağlı base64 yükü
+# (`"image/png": "iVBORw0K..."`, çok satırlı liste biçimi dahil) ya da `data:image/...;base64` URI'si ihlaldir.
+IMAGE_OUT_NOTEBOOK = re.compile(r'"image/(png|jpeg|jpg)"|data:image/(png|jpeg);base64')
+IMAGE_OUT = re.compile(r'"image/(png|jpeg|jpg)"\s*:\s*(\[\s*)?"[A-Za-z0-9+/=\\]{8,}|data:image/(png|jpeg);base64')
 USER_LINE = re.compile(r"Benutzer:\s*\S+")
 FORBIDDEN_PATH = re.compile(r"(^|/)data/handwriting/")
 # desenleri/örnek ihlalleri içeren dosyalar ve eski KIDO arşiv notebook'u (herkese açık KIDO görüntüleri, base64 gürültüsü yanlış pozitif verir)
@@ -23,7 +27,8 @@ def scan_text(name, text):
     out = []
     if FORBIDDEN_PATH.search(name):
         out.append((name, "veri klasörü staged: data/handwriting/"))
-    for pat, label in [(CODE, "öğrenci kodu deseni"), (IMAGE_OUT, "gömülü görüntü çıktısı"), (USER_LINE, "kapak kullanıcı satırı")]:
+    image_pat = IMAGE_OUT_NOTEBOOK if name.lower().endswith(".ipynb") else IMAGE_OUT
+    for pat, label in [(CODE, "öğrenci kodu deseni"), (image_pat, "gömülü görüntü çıktısı"), (USER_LINE, "kapak kullanıcı satırı")]:
         m = pat.search(text)
         if m:
             out.append((name, f"{label}: {m.group(0)[:30]!r}"))

@@ -17,6 +17,27 @@ class TestScan(unittest.TestCase):
         self.assertTrue(scan_text("n.md", "![](data:image/png;base64,AAAA)"))
         self.assertTrue(scan_text("cover.txt", "Benutzer: someone"))
 
+    def test_notebook_any_image_key_blocked(self):
+        # .ipynb'de eski katı kural: yük kısa/boş olsa da MIME anahtarı ihlal
+        self.assertTrue(scan_text("n.ipynb", '"image/png": ""'))
+        self.assertTrue(scan_text("n.ipynb", '"image/jpeg"'))
+
+    def test_embedded_payload_blocked_in_any_file(self):
+        self.assertTrue(scan_text("out.json", '"image/png": "iVBORw0KGgoAAAANSUhEUg"'))
+        self.assertTrue(scan_text("out.json", '"image/jpeg": "/9j/4AAQSkZJRgABAQ"'))
+        self.assertTrue(scan_text("out.json", '"image/png": [\n  "iVBORw0KGgoAAAANSUhEUg=="\n]'))
+        self.assertTrue(scan_text("page.html", '<img src="data:image/png;base64,iVBORw0KGgo">'))
+        self.assertTrue(scan_text("x.py", 'IMG = "data:image/jpeg;base64,/9j/4AAQ"'))
+
+    def test_plain_mime_constants_pass_outside_notebooks(self):
+        self.assertEqual(scan_text("src/server.py", 'return self.send(buf.getvalue(), "image/png")'), [])
+        self.assertEqual(scan_text("src/server.py", 'HEADERS = {"Content-Type": "image/jpeg"}'), [])
+        self.assertEqual(scan_text("docs/x.md", 'MIME türü "image/png" olarak gönderilir'), [])
+
+    def test_student_data_still_blocked_next_to_mime(self):
+        self.assertTrue(scan_text("src/server.py", '"image/png"  # 0K51AB12'))
+        self.assertTrue(scan_text("src/server.py", '"image/png"\nBenutzer: x'))
+
     def test_data_folder_path(self):
         self.assertTrue(scan_text("data/handwriting/fd_lex/manifests/pages.csv", "x"))
 
