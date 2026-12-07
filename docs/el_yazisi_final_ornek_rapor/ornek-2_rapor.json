@@ -1,0 +1,454 @@
+{
+ "sema": "hls-rapor/1",
+ "olusturma": "2026-12-07T20:42:27",
+ "modul": "el_yazisi_diagramo",
+ "girdi": {
+  "dosya": "ornek-2",
+  "boyut_px": [
+   1393,
+   813
+  ],
+  "gorev": "kopya",
+  "ppu": 4.0,
+  "ppu_kaynagi": "DiaGraMo tablet render'ı (1393x813 px = 4 px/tb)",
+  "tablet_tuvali": true,
+  "on_isleme": {
+   "yontem": "eşik128 (iki seviyeli görüntü; eğitim render'ıyla aynı)",
+   "murekkep_pikseli": 91567
+  }
+ },
+ "kalite": {
+  "durum": "uyarı",
+  "kapilar": [],
+  "uyarilar": [
+   "Satır aralığı (7.0 tb) tipik aralığın (≈ 11 tb) dışında: satır bölütleme hatalı olabilir.",
+   "Belirgin kalın/üst üste binmiş mürekkep bölgeleri var (yoğun karalama olabilir)."
+  ]
+ },
+ "olcumler": [
+  {
+   "ad": "n_lines",
+   "etiket": "Satır sayısı",
+   "deger": 9,
+   "birim": "adet",
+   "aciklama": "Bölütlenen yazı satırı sayısı (kural çizgisi yok; yaklaşık)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatlarla karşılaştırıldı (aynı sayı %88, ±1 %94)",
+   "yuzdelik": 98.5,
+   "referans_n": 227,
+   "uc": true
+  },
+  {
+   "ad": "pitch_tb",
+   "etiket": "Satır aralığı",
+   "deger": 7.0,
+   "birim": "tb",
+   "aciklama": "Ardışık satırların taban çizgileri arası mesafe (ortanca)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": true,
+   "dogrulama": "koordinatlarla karşılaştırıldı (ortalama mutlak fark ≈ 0,4 tb)",
+   "yuzdelik": 4.6,
+   "referans_n": 227,
+   "uc": true
+  },
+  {
+   "ad": "xh_tb",
+   "etiket": "Yazı boyutu (x-yüksekliği)",
+   "deger": 8.0,
+   "birim": "tb",
+   "aciklama": "Satırların yoğun mürekkep bandının yüksekliği (ortanca)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": true,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 92.7,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "xh_over_pitch",
+   "etiket": "Yazı boyutu / satır aralığı",
+   "deger": 1.143,
+   "birim": "oran",
+   "aciklama": "Yazının satır aralığına göre büyüklüğü",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 94.9,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "xh_cv_lines",
+   "etiket": "Boyut değişkenliği (satırlar arası)",
+   "deger": 0.289,
+   "birim": "CV",
+   "aciklama": "Satır başına x-yüksekliğinin değişim katsayısı",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 96.3,
+   "referans_n": 227,
+   "uc": true
+  },
+  {
+   "ad": "comp_h_iqr_ratio",
+   "etiket": "Bileşen boyutu dağılımı",
+   "deger": 1.891,
+   "birim": "IQR/medyan",
+   "aciklama": "Bağlı bileşen yüksekliklerinin yayılımı",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 28.9,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "slope_abs_med_deg",
+   "etiket": "Satır eğimi (mutlak)",
+   "deger": 0.171,
+   "birim": "derece",
+   "aciklama": "Satır taban çizgisi eğiminin ortanca mutlak değeri",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 72.7,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "wobble_over_xh",
+   "etiket": "Taban çizgisi dalgalanması / x-yüksekliği",
+   "deger": 0.174,
+   "birim": "oran",
+   "aciklama": "Satır içi taban kenarı sapması, boyuta göre",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 89.4,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "pitch_cv",
+   "etiket": "Satır aralığı düzenliliği",
+   "deger": 0.324,
+   "birim": "CV",
+   "aciklama": "Ardışık satır tabanları arası mesafenin değişim katsayısı",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 87.3,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "left_edge_sd_over_xh",
+   "etiket": "Sol hizalama değişkenliği",
+   "deger": 1.443,
+   "birim": "oran",
+   "aciklama": "Satır başlangıçlarının dağılımı, x-yüksekliğine göre",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 94.1,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "gap_med_over_xh",
+   "etiket": "Bileşenler arası boşluk (ortanca)",
+   "deger": 0.438,
+   "birim": "oran",
+   "aciklama": "Bileşenler arası yatay boşluk (bitişik yazıda kelime/harf ayrımı güvenilir değil)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 22.5,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "junction_density",
+   "etiket": "Kesişim/düğüm yoğunluğu",
+   "deger": 0.155,
+   "birim": "oran",
+   "aciklama": "İskelet düğüm pikselleri / iskelet uzunluğu (çizgi kesişimleri, örtüşmeler)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 68.9,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "thick_rel_frac",
+   "etiket": "Kalın (üst üste binmiş) mürekkep payı",
+   "deger": 0.158,
+   "birim": "oran",
+   "aciklama": "Kalem kalınlığına göreli kalın mürekkep payı (karalama/üzeri çizme ile ilişkili görsel özellik)",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 99.8,
+   "referans_n": 227,
+   "uc": true
+  },
+  {
+   "ad": "valley_ink_frac",
+   "etiket": "Satırlar arası bölgedeki mürekkep",
+   "deger": 0.388,
+   "birim": "oran",
+   "aciklama": "Komşu satırlara taşan/örtüşen yazı payı",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": false,
+   "dogrulama": "koordinatla doğrulanmadı",
+   "yuzdelik": 94.9,
+   "referans_n": 227,
+   "uc": false
+  },
+  {
+   "ad": "skel_len_tb",
+   "etiket": "Toplam çizgi uzunluğu (iskelet)",
+   "deger": 5578.25,
+   "birim": "tb",
+   "aciklama": "Görüntüdeki mürekkep yolunun iskelet uzunluğu",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": true,
+   "dogrulama": "koordinat yoluna göre sistematik kısa (medyan oran ≈ 0,67): yalnız göreli kullanın",
+   "yuzdelik": 97.6,
+   "referans_n": 227,
+   "uc": true
+  },
+  {
+   "ad": "rbbox_area_frac",
+   "etiket": "Yazı alanı / tablet alanı",
+   "deger": 0.884,
+   "birim": "oran",
+   "aciklama": "Yazının kapladığı alanın tablet alanına oranı",
+   "tur": "doğrudan ölçüm",
+   "olcek_gerektirir": true,
+   "dogrulama": "kutu boyutu koordinatlarla doğrulandı (fark ≈ 0,6 tb)",
+   "yuzdelik": 98.9,
+   "referans_n": 227,
+   "uc": true
+  }
+ ],
+ "hls_tahminleri": {
+  "durum": "üretildi",
+  "tur": "model tahmini (uzman değerlendirmesi değildir)",
+  "kol": "S2B−B5",
+  "surum": "final-1",
+  "model_sha256": "5fe680e3ff7db42c634cf2f96a683351698a054cf6e6381f3399dac8bb2e79fd",
+  "ayrim": "Tahminler geometrik ölçümlerden (üstte) ayrıdır: model bu ölçümleri ve başka özellikleri kullanarak HLS puanlarını taklit etmeye çalışır.",
+  "maddeler": [
+   {
+    "madde": "layout",
+    "ad": "Sayfa düzeni",
+    "kod_kitabi": "HLS madde c (page_layout)",
+    "olcek": {
+     "bir": "very good layout (çok iyi düzen)",
+     "bes": "very poor layout (çok kötü düzen)",
+     "ara_degerler": "kod kitabında tanımsız"
+    },
+    "tahmin_sinif": 4,
+    "tahmin_surekli": 3.51,
+    "ham_model_ciktisi": 3.51,
+    "secilen": "XGB_a@p2 + none",
+    "dis_cv": {
+     "qwk": 0.556,
+     "mae": 0.468,
+     "dogru_tam": 0.571,
+     "dogru_pm1": 0.962,
+     "n": 1341,
+     "kaynak": "S2B"
+    },
+    "tahmin_sinifi_icin_dis_cv_gercek_dagilimi": {
+     "1": 0.0,
+     "2": 0.07,
+     "3": 0.27,
+     "4": 0.4,
+     "5": 0.26
+    },
+    "katkilar": [
+     {
+      "ozellik": "wobble_med_tb",
+      "katki": 0.365,
+      "deger": 1.395,
+      "referans_medyani": 0.533
+     },
+     {
+      "ozellik": "xh_tb",
+      "katki": 0.327,
+      "deger": 8.0,
+      "referans_medyani": 5.0
+     },
+     {
+      "ozellik": "right_margin_tb",
+      "katki": 0.174,
+      "deger": 0.0,
+      "referans_medyani": 16.75
+     }
+    ]
+   },
+   {
+    "madde": "letter",
+    "ad": "Harf biçimi",
+    "kod_kitabi": "HLS madde d (letter_formation)",
+    "olcek": {
+     "bir": "well formed letters (iyi biçimli harfler)",
+     "bes": "poorly formed letters (kötü biçimli harfler)",
+     "ara_degerler": "kod kitabında tanımsız"
+    },
+    "tahmin_sinif": 5,
+    "tahmin_surekli": 5.0,
+    "ham_model_ciktisi": 4.03,
+    "secilen": "OL_secilen_C0.3@a+B1 + cuts",
+    "dis_cv": {
+     "qwk": 0.612,
+     "mae": 0.588,
+     "dogru_tam": 0.49,
+     "dogru_pm1": 0.925,
+     "n": 1341,
+     "kaynak": "S2B"
+    },
+    "tahmin_sinifi_icin_dis_cv_gercek_dagilimi": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.13,
+     "4": 0.4,
+     "5": 0.47
+    },
+    "katkilar": [
+     {
+      "ozellik": "rbbox_area_frac",
+      "katki": -0.135,
+      "deger": 0.884,
+      "referans_medyani": 0.292
+     },
+     {
+      "ozellik": "pitch_tb",
+      "katki": -0.095,
+      "deger": 7.0,
+      "referans_medyani": 11.0
+     },
+     {
+      "ozellik": "xh_over_pitch",
+      "katki": 0.071,
+      "deger": 1.143,
+      "referans_medyani": 0.425
+     }
+    ]
+   },
+   {
+    "madde": "alter",
+    "ad": "Düzeltmeler / ek öğeler",
+    "kod_kitabi": "HLS madde e (alterations)",
+    "olcek": {
+     "bir": "no additional elements (ek öğe yok)",
+     "bes": "additional elements in most words (çoğu kelimede ek öğe)",
+     "ara_degerler": "kod kitabında tanımsız"
+    },
+    "tahmin_sinif": 5,
+    "tahmin_surekli": 4.93,
+    "ham_model_ciktisi": 4.93,
+    "secilen": "CB_a@a + none",
+    "dis_cv": {
+     "qwk": 0.505,
+     "mae": 0.712,
+     "dogru_tam": 0.415,
+     "dogru_pm1": 0.885,
+     "n": 1341,
+     "kaynak": "S2B"
+    },
+    "tahmin_sinifi_icin_dis_cv_gercek_dagilimi": {
+     "1": 0.0,
+     "2": 0.06,
+     "3": 0.22,
+     "4": 0.27,
+     "5": 0.45
+    },
+    "katkilar": [
+     {
+      "ozellik": "blob_rel_frac",
+      "katki": 0.295,
+      "deger": 0.277,
+      "referans_medyani": 0.054
+     },
+     {
+      "ozellik": "wobble_med_tb",
+      "katki": 0.275,
+      "deger": 1.395,
+      "referans_medyani": 0.533
+     },
+     {
+      "ozellik": "dens_p99",
+      "katki": 0.255,
+      "deger": 1.0,
+      "referans_medyani": 0.76
+     }
+    ]
+   }
+  ]
+ },
+ "dikkat_ceken": [
+  {
+   "tur": "ölçüm",
+   "ad": "n_lines",
+   "not_": "Satır sayısı geliştirme referansında yüksek uçta (98. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "ölçüm",
+   "ad": "pitch_tb",
+   "not_": "Satır aralığı geliştirme referansında düşük uçta (5. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "ölçüm",
+   "ad": "xh_cv_lines",
+   "not_": "Boyut değişkenliği (satırlar arası) geliştirme referansında yüksek uçta (96. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "ölçüm",
+   "ad": "thick_rel_frac",
+   "not_": "Kalın (üst üste binmiş) mürekkep payı geliştirme referansında yüksek uçta (100. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "ölçüm",
+   "ad": "skel_len_tb",
+   "not_": "Toplam çizgi uzunluğu (iskelet) geliştirme referansında yüksek uçta (98. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "ölçüm",
+   "ad": "rbbox_area_frac",
+   "not_": "Yazı alanı / tablet alanı geliştirme referansında yüksek uçta (99. yüzdelik); ölçümü ve görüntüyü birlikte inceleyin."
+  },
+  {
+   "tur": "model tahmini",
+   "ad": "layout",
+   "not_": "Sayfa düzeni için tahmin 4 (ölçek: 1 = very good layout (çok iyi düzen); 5 = very poor layout (çok kötü düzen)); modelin dış-CV başarısı orta düzeydedir."
+  },
+  {
+   "tur": "model tahmini",
+   "ad": "letter",
+   "not_": "Harf biçimi için tahmin 5 (ölçek: 1 = well formed letters (iyi biçimli harfler); 5 = poorly formed letters (kötü biçimli harfler)); modelin dış-CV başarısı orta düzeydedir."
+  },
+  {
+   "tur": "model tahmini",
+   "ad": "alter",
+   "not_": "Düzeltmeler / ek öğeler için tahmin 5 (ölçek: 1 = no additional elements (ek öğe yok); 5 = additional elements in most words (çoğu kelimede ek öğe)); modelin dış-CV başarısı orta düzeydedir."
+  }
+ ],
+ "genel_degerlendirme": "Görüntü, kopya görevi olarak işlendi (1393x813 px; ölçek: DiaGraMo tablet render'ı (1393x813 px = 4 px/tb)). 9 satır bölütlendi; satır aralığı 7.0 tb. Model, HLS puanlarını (1–5; yüksek puan ölçeğin 'kötü' ucuna denk gelir, ara değerler tanımsızdır) şöyle tahmin etti: Sayfa düzeni: 4; Harf biçimi: 5; Düzeltmeler / ek öğeler: 5. Bunlar uzman değerlendirmesi değildir. Referansta uç bölgeye düşen 6 ölçüm var. Kalite uyarıları var; ölçümler dikkatle yorumlanmalı. Bu çıktı betimleyicidir; yorum ve değerlendirme uzmana aittir.",
+ "sinirlamalar": [
+  "Bu rapor DiaGraMo (Çekçe, tablet, 3.–4. sınıf; geliştirme verisinde 8,2–11,9 yaş) verisi üzerinde geliştirilmiş **deneysel** bir sistemin çıktısıdır; **gerçek el yazısı fotoğraflarında ve başka veri kümelerinde doğrulanmamıştır**.",
+  "HLS tahminleri **uzman değerlendirmesi değildir**; insan derecelendirici puanlarını (1–5) taklit etmeye çalışan bir modelin çıktısıdır. Tanı, disgrafi sınıflaması, gelişim değerlendirmesi, okunabilirlik yargısı ya da risk skoru içermez.",
+  "Modelin dış-CV başarısı orta düzeydedir (QWK ≈ 0,5–0,6) ve tek bir yazı için hata beklenir; tahmin sınıfı için verilen dağılım yalnız geliştirme verisindeki betimleyici bir göstergedir, güven yüzdesi değildir.",
+  "Sonuçlar tablet render'ına aittir (kağıt, kalem, lekeler ve kamera etkileri yok). Fotoğraf ya da tarama girdisinde ölçüm ve tahmin doğruluğu bilinmiyor.",
+  "Referans yüzdelikleri DiaGraMo geliştirme örneğinden (≈ 227 çocuk, 28 okul) hesaplanır; **yaş normu ya da sağlıklı akran normu değildir** ve popülasyonu temsil ettiği doğrulanmamıştır.",
+  "'tb' (tablet birimi): veri seti README'si birim belirtmiyor (muhtemelen mm; doğrulanmadı). Mutlak boyutlar yalnız ölçek bilindiğinde ve DiaGraMo ile aynı birimde yorumlanabilir.",
+  "Katkıda bulunan özellikler modelin o özelliğe duyarlılığını gösterir; nedensel açıklama değildir. İşaretli ölçümler uzmanın bakacağı yerlerdir, hata ya da bozukluk işareti değildir.",
+  "Derecelendiricilerin sayısı, kimliği ve güvenirliği veri setinde belirtilmemiştir; etiket gürültüsü bilinmiyor."
+ ],
+ "ornek_notu": "Seçim ölçütü: en yüksek kalın mürekkep payı (yoğun üzeri çizme olasılığı). Geliştirme kümesinden; model bu kayıt üzerinde eğitildi: bağımsız test performansı değildir."
+}

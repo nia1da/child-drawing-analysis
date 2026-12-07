@@ -1,0 +1,45 @@
+{
+ "sema": "hls-rapor/1",
+ "olusturma": "2026-12-07T20:42:38",
+ "modul": "el_yazisi_diagramo",
+ "girdi": {
+  "dosya": "ornek-7",
+  "boyut_px": [
+   700,
+   408
+  ],
+  "gorev": "kopya",
+  "ppu": null,
+  "ppu_kaynagi": "ölçek bilinmiyor",
+  "tablet_tuvali": false,
+  "on_isleme": {
+   "yontem": "eşik128 (iki seviyeli görüntü; eğitim render'ıyla aynı)",
+   "murekkep_pikseli": 6253
+  }
+ },
+ "kalite": {
+  "durum": "tahmin_yok",
+  "kapilar": [
+   "Fiziksel ölçek (px/tb) bilinmiyor: ölçüm ve model tahmini üretilmedi. Görüntü DiaGraMo tablet render'ı (1393x813) değilse `--ppu` verilmelidir."
+  ],
+  "uyarilar": []
+ },
+ "olcumler": [],
+ "hls_tahminleri": {
+  "durum": "üretilmedi",
+  "maddeler": []
+ },
+ "dikkat_ceken": [],
+ "genel_degerlendirme": "Ölçek bilgisi olmadığı için bu görüntüde ölçüm ve HLS tahmini üretilmedi.",
+ "sinirlamalar": [
+  "Bu rapor DiaGraMo (Çekçe, tablet, 3.–4. sınıf; geliştirme verisinde 8,2–11,9 yaş) verisi üzerinde geliştirilmiş **deneysel** bir sistemin çıktısıdır; **gerçek el yazısı fotoğraflarında ve başka veri kümelerinde doğrulanmamıştır**.",
+  "HLS tahminleri **uzman değerlendirmesi değildir**; insan derecelendirici puanlarını (1–5) taklit etmeye çalışan bir modelin çıktısıdır. Tanı, disgrafi sınıflaması, gelişim değerlendirmesi, okunabilirlik yargısı ya da risk skoru içermez.",
+  "Modelin dış-CV başarısı orta düzeydedir (QWK ≈ 0,5–0,6) ve tek bir yazı için hata beklenir; tahmin sınıfı için verilen dağılım yalnız geliştirme verisindeki betimleyici bir göstergedir, güven yüzdesi değildir.",
+  "Sonuçlar tablet render'ına aittir (kağıt, kalem, lekeler ve kamera etkileri yok). Fotoğraf ya da tarama girdisinde ölçüm ve tahmin doğruluğu bilinmiyor.",
+  "Referans yüzdelikleri DiaGraMo geliştirme örneğinden (≈ 227 çocuk, 28 okul) hesaplanır; **yaş normu ya da sağlıklı akran normu değildir** ve popülasyonu temsil ettiği doğrulanmamıştır.",
+  "'tb' (tablet birimi): veri seti README'si birim belirtmiyor (muhtemelen mm; doğrulanmadı). Mutlak boyutlar yalnız ölçek bilindiğinde ve DiaGraMo ile aynı birimde yorumlanabilir.",
+  "Katkıda bulunan özellikler modelin o özelliğe duyarlılığını gösterir; nedensel açıklama değildir. İşaretli ölçümler uzmanın bakacağı yerlerdir, hata ya da bozukluk işareti değildir.",
+  "Derecelendiricilerin sayısı, kimliği ve güvenirliği veri setinde belirtilmemiştir; etiket gürültüsü bilinmiyor."
+ ],
+ "ornek_notu": "Seçim ölçütü: ölçek bilinmeyen yeniden boyutlandırılmış görüntü (tahmin üretilmemeli). Geliştirme kümesinden; model bu kayıt üzerinde eğitildi: bağımsız test performansı değildir."
+}

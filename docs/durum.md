@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 2026-11-25. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
+Son güncelleme: 2026-12-07 (el yazısı nihai model). Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
 
 ## Neredeyiz
 - **Aşama 1 (ince dilim):** bitti.
@@ -17,6 +17,11 @@ Son güncelleme: 2026-11-25. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
   Test seti görev uyumu için bir kez kullanıldı (hash `docs/kararlar.md`'de); bir daha bakılmaz.
 - **Görüntü modülü taslak olarak donmuş sayılır** (2026-11-10, kullanıcı kararı): ölçümler, normlar, kalite kuralları, görev uyumu
   ve ayrışma tamam. Performans iyileştirmesi uçtan uca ilk sistem görüldükten sonra.
+
+## DiaGraMo nihai model ve rapor sistemi (2026-12-07)
+- **Faz 5 model optimizasyonu kapatıldı.** Nihai model: ön-kayıtlı S2B (ölçekli, tablet render'ı) ve S2sB (ölçeksiz) prosedürü tüm geliştirme verisinde (train+val, 227 çocuk, 28 okul) eğitildi; S2P (QWK 0,593 ama MAE +0,054) seçilmedi. Dış-CV (tablet, yaklaşık gösterge): S2B QWK 0,558 / MAE 0,589 (düzeltmeler en zayıf: 0,504 / 0,712), S2sB 0,534 / 0,585. Sapma: B5 havuzu çıkarıldı (girdi 4 px/tb), nihai prosedür dış-CV'de ayrıca ölçülmedi. Eski test kümesi açılmadı; G1/G2 GPU deneyleri çalıştırılmadı. Ayrıntı: `docs/el_yazisi_final_model.md`.
+- **Rapor sistemi:** görüntü → ön işleme → özellik → kalite kapıları → HLS tahmini → şablon rapor (JSON `hls-rapor/1` + Türkçe metin); `src/handwriting/diagramo/final_report.py`. Ölçek yoksa ölçüm/tahmin üretilmez; ölçeksiz kol yalnız `--ppu` ile; güven yüzdesi yok; referans yüzdelikleri yaş/akran normu değil. 7 örnek rapor `docs/el_yazisi_final_ornek_rapor/` (bağımsız test performansı değil). Özellik çıkarım doğruluğu: 100 kayıtta ölçümler ve tahminler eğitim tablosuyla birebir.
+- **Açık:** gerçek fotoğrafta doğrulama yok; nihai prosedürün (B5'siz) bağımsız ölçümü yalnız yeni veri ya da kapalı test ile mümkün (kullanıcı kararı); dogrulayici raporu `docs/dogrulama/2026-12-07-el-yazisi-final-model.md`.
 
 ## El yazısı modülü (2026-11-25)
 - **DiaGraMo deneyleri (2026-11-27):** DiaGraMo ana veri seti; FD-LEX ve Malaysian pasif/arşiv. 525 kullanılabilir yazma kaydı PNG'ye dönüştürüldü; 43 geometrik özellik (koordinatlarla doğrulandı); HLS üç madde (sayfa düzeni, harf biçimi, düzeltmeler) için okul bazlı bölme ve modeller: Model A (geometrik özellik) test QWK 0,41 / 0,38 / 0,40, Model B (ResNet18 gömme) 0,33 / 0,19 / 0,09; test kümesi **kullanıldı** (kilit). Klinik grup sınıflandırması ertelendi (şehir yoluyla sızıntı). Modeller render ayarlarına duyarlı; gerçek fotoğrafta doğrulama yok. Ayrıntı `docs/el_yazisi_diagramo_deney.md`; kod `src/handwriting/diagramo/`.

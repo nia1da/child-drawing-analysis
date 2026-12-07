@@ -1,0 +1,44 @@
+{
+ "n_kayit": 100,
+ "olcum_ozdes_kayit": 100,
+ "goreli_fark_olcumler": {
+  "medyan": 0.0,
+  "p95": 2.0730126993559263e-15,
+  "maks": 2.988599900325397e-13
+ },
+ "olcum_basi_p95": {
+  "n_lines": 0.0,
+  "pitch_tb": 0.0,
+  "xh_tb": 0.0,
+  "xh_over_pitch": 0.0,
+  "xh_cv_lines": 0.0,
+  "comp_h_iqr_ratio": 0.0,
+  "slope_abs_med_deg": 0.0,
+  "wobble_over_xh": 0.0,
+  "pitch_cv": 0.0,
+  "left_edge_sd_over_xh": 0.0,
+  "gap_med_over_xh": 0.0,
+  "junction_density": 0.0,
+  "thick_rel_frac": 0.0,
+  "valley_ink_frac": 0.0,
+  "skel_len_tb": 0.0,
+  "rbbox_area_frac": 0.0
+ },
+ "tahmin_sinif_farki": {
+  "layout": {
+   "ayni": 1.0,
+   "maks": 0,
+   "ort_mutlak_surekli": 0.0
+  },
+  "letter": {
+   "ayni": 1.0,
+   "maks": 0,
+   "ort_mutlak_surekli": 0.0
+  },
+  "alter": {
+   "ayni": 1.0,
+   "maks": 0,
+   "ort_mutlak_surekli": 0.0
+  }
+ }
+}
