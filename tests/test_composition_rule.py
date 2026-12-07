@@ -53,3 +53,13 @@ class RuleTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ConsistencyTest(unittest.TestCase):
+    def test_claim_check(self):
+        from src.composition.consistency import claim_check
+        rule_ = {"dolu_bolgeler": ["merkez"], "renkler": ["mavi", "siyah"]}
+        out = {"figures": [{"region": "merkez"}], "objects": [{"region": "ust_sol"}, {"region": "birden_cok_bolge"}],
+               "colors": ["mavi", "kirmizi", "gri"]}
+        r = claim_check(out, rule_)
+        self.assertEqual((r["bolge_beyani"], r["bos_bolge"], r["renk_beyani"], r["renk_destek_yok"]), (2, 1, 2, 1))

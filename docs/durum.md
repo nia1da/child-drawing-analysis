@@ -24,11 +24,11 @@ Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 ## Kompozisyon özeti araştırması (kido-development, 2026-12-07)
 - **Onaylandı (kullanıcı, 2026-12-07):** protokol sürüm 1 ve başarı eşikleri; hazırlık + yalnız 15 geliştirme çizimi pilotu (35 değerlendirme çizimi kapalı).
 - **Tamamlanan:** `docs/arastirma/kompozisyon/` (README'den başla); VLM ortamı `.venv-vlm` (torch 2.11.0+cu128, transformers 5.26.0, bitsandbytes 0.50.2; CUDA çalışıyor); model kartları doğrulandı (06 §1); örneklem sabitlendi (50 = 15 dev + 35 eval, seed 42, yerel `data/composition/sample.json`); yerel anotasyon aracı (`anotasyon_kilavuzu.md`); veri denetimi yanlış alarmı çözüldü (51c8c3c, 96c099b); doğrulayıcı ŞÜPHELİ → düzeltildi (`docs/dogrulama/2026-12-07-kompozisyon-pilot.md`).
-- **Ölçülen (dev 15, tek koşu):** B1 SmolVLM2-2.2B, istem v2: JSON ayrıştı 15/15, **şema uyumu 0/15** (eşik ≥ 0,95 sağlanmadı), yasak sözcük 0, süre medyan 18,4 sn, tepe VRAM 5,06 GB (`05_sonuclar.md`). **Aktif:** B2/C (Qwen3-VL-4B nf4) indiriliyor/koşulacak.
+- **Ölçülen (dev 15, tek koşu, istem v2; `05_sonuclar.md`):** şema uyumu B1 SmolVLM2 0/15, B2 Qwen3-VL-4B nf4 8/15, C (hibrit) 9/15 (eşik ≥ 0,95: hiçbiri sağlamadı); medyan süre 18,4 / 30,2 / 28,7 sn; tepe VRAM 5,06 / 3,52 / 3,59 GB; yasak sözcük 0. Ölçüm tutarlılığı (insan referansı değil): C'de pikselde desteği olmayan renk beyanı %17, B2'de %39 (C'ye olgular istemde verildi; kısmen yapı gereği). Hiçbir yaklaşım ileri etiketleme için aday değil.
 - **Ölçüm yapılmayanlar:** halüsinasyon, kapsama, renk/yerleşim doğruluğu, nesne F1: **anotasyon yok**, hesaplanmadı. İkinci anotatör yok: uyum ölçülemez (sınırlama).
 - **Bekleyen:** kullanıcının 15 geliştirme çizimini anotasyonu (araç hazır), sonra `evaluate.py` (yazılmadı).
 - **Engeller/riskler:** disk (C: ≈ 9 GB boş; modeller sırayla, önbellek `data/composition/hf_cache` iş bitince silinir); bitsandbytes nf4 yüklemesi ilk B2 koşusunda doğrulanacak.
-- **Sıradaki kesin adım:** B1 sonucu → Qwen3-VL-4B indir (SmolVLM2 önbelleğini sil) → B2, C → sonuçları belgele, commit, push.
+- **Sıradaki kesin adım:** (1) kullanıcı 15 dev çizimi anotasyonu (komut `anotasyon_kilavuzu.md`); (2) `evaluate.py` yazılır (halüsinasyon, kapsama, renk/yerleşim; yalnız anotasyon sonrası); (3) şema uyumu için istem/şema iyileştirmesi kararı (ör. renk üst sınırı, kısıtlı kod çözme) kullanıcıdan. Qwen3-VL-4B önbelleği yerelde duruyor (`data/composition/hf_cache`, 8,3 GB; SmolVLM2 silindi). 35 değerlendirme çizimi hâlâ kapalı.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
