@@ -22,11 +22,13 @@ Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **Rapor entegrasyonu UYGULANDI (2026-12-05, kullanıcı onayıyla):** `report.py` `sinif_tahmini` (isteğe bağlı; CLI `--sinif-tahmini`, varsayılan kapalı), `src/grade/presentation.py`, 238 test geçti; doğrulayıcı ŞÜPHELİ → bulgular düzeltildi (`docs/dogrulama/2026-12-05-rapor-entegrasyonu.md`). Aşama 8 klinisyen turunda aralık/band metninin anlaşılırlığı. Test seti bir daha kullanılmaz; main'e merge yapılmadı.
 
 ## Kompozisyon özeti araştırması (kido-development, 2026-12-07)
-- **Tamamlanan:** durum analizi, literatür özeti, aday model/donanım fizibilitesi, ön-protokol (RQ1–5, A–D, metrikler, ölçütler), şema taslağı: `docs/arastirma/kompozisyon/` (README'den başla). Plan.md Aşama 6'nın pilot öncülü.
-- **Aktif deney: yok.** Model indirilmedi, eğitim/çıkarım koşulmadı, ölçülmüş sonuç yok. `transformers`/`bitsandbytes` kurulu değil.
-- **Bulgu:** 26 ölçüm sayfa düzeyi kompozisyon/renk için kullanılır; figür/nesne/sahne/eylem ölçümlerden türetilemez (yalnız VLM/dedektör). Literatürde çocuk çizimi için VLM nesne-doğruluğu kıyası bulunamadı (arama sınırlı).
-- **Engeller/riskler:** Qwen2.5-VL-3B lisansı kısıtlı (qwen-research), 7B etiketi belirsiz; Qwen3-VL-4B bf16 8 GB'a sığmaz (4-bit gerekir); Windows'ta bitsandbytes CUDA kurulumu doğrulanmadı; anotatör (kullanıcı + ikinci kişi) gerekli.
-- **Sıradaki kesin adım (kullanıcı onayı bekliyor):** örneklem seçimi (N=50: 15 geliştirme/35 değerlendirme, yalnız train) ve anotasyon şemasını/sözlüğünü dondurma; sonra A taban, B pilot. Belge düzeltmeleri: plan.md/durum.md'deki eski "onay bekliyor/beklemede" ifadeleri bu oturumda güncellendi.
+- **Onaylandı (kullanıcı, 2026-12-07):** protokol sürüm 1 ve başarı eşikleri; hazırlık + yalnız 15 geliştirme çizimi pilotu (35 değerlendirme çizimi kapalı).
+- **Tamamlanan:** `docs/arastirma/kompozisyon/` (README'den başla); VLM ortamı `.venv-vlm` (torch 2.11.0+cu128, transformers 5.26.0, bitsandbytes 0.50.2; CUDA çalışıyor); model kartları doğrulandı (06 §1); örneklem sabitlendi (50 = 15 dev + 35 eval, seed 42, yerel `data/composition/sample.json`); yerel anotasyon aracı (`anotasyon_kilavuzu.md`); veri denetimi yanlış alarmı çözüldü (51c8c3c, 96c099b); doğrulayıcı ŞÜPHELİ → düzeltildi (`docs/dogrulama/2026-12-07-kompozisyon-pilot.md`).
+- **Aktif deney:** B1 (SmolVLM2-2.2B, istem v2, dev 15) → sonra B2/C (Qwen3-VL-4B nf4). Sonuçlar bu dosyada ve `05_sonuclar.md`'de, ancak koşulduktan sonra.
+- **Ölçüm yapılmayanlar:** halüsinasyon, kapsama, renk/yerleşim doğruluğu, nesne F1: **anotasyon yok**, hesaplanmadı. İkinci anotatör yok: uyum ölçülemez (sınırlama).
+- **Bekleyen:** kullanıcının 15 geliştirme çizimini anotasyonu (araç hazır), sonra `evaluate.py` (yazılmadı).
+- **Engeller/riskler:** disk (C: ≈ 9 GB boş; modeller sırayla, önbellek `data/composition/hf_cache` iş bitince silinir); bitsandbytes nf4 yüklemesi ilk B2 koşusunda doğrulanacak.
+- **Sıradaki kesin adım:** B1 sonucu → Qwen3-VL-4B indir (SmolVLM2 önbelleğini sil) → B2, C → sonuçları belgele, commit, push.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
