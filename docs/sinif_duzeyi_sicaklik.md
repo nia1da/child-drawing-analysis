@@ -29,7 +29,7 @@ Gauss yumuşatma yalnız kalibrasyonu düzeltti (log-loss 2,11 → 1,68), sını
 | Ortalama en yüksek olasılık | 0,508 | 0,381 | (argmax doğruluğu önce 0,289, sonra 0,280: T argmax'ı değiştirebilir, medyanı değiştirmez; 0,291 medyan tabanlı doğruluktur) |
 
 - Kat başına T: 1,63 / 1,65 / 1,58 / 1,65 / 1,63 (kararlı); her 5 katta NLL düştü.
-- Tohum 1 ve 2 (kendi çapraz-uydurmaları): T 1,62 ve 1,65; ΔNLL −0,171 / −0,158, ΔECE −0,121 / −0,118, GA üst sınırları < 0; sınıf metrikleri değişmedi.
+- Tohum 1 ve 2 (kendi çapraz-uydurmaları): T 1,65 ve 1,62 (tohum 1 ve 2); ΔNLL −0,171 / −0,158, ΔECE −0,121 / −0,118, GA üst sınırları < 0; sınıf metrikleri değişmedi.
 - Seviye (ilkokul / ortaokul): ECE 0,218 → 0,094 ve 0,219 → 0,109; NLL 2,07 → 1,91 ve 2,16 → 1,99. İki seviyede de benzer düzelme.
 - **Güvenilirlik diyagramı** (`guvenilirlik_c2.png`): önce model her güven düzeyinde aşırı güvenli (örn. tahmin 0,6–0,8 iken gözlenen ≈ 0,31–0,33). Sonra eğri köşegene yaklaştı, ama en yüksek sınıf olasılığı için orta bölgede (öngörülen 0,35–0,75) gözlenen oran hâlâ 0,08 (0,35'te) ile 0,24 (0,74'te) arasında düşük; 0,5–0,75 aralığında 0,19–0,24 (örn. öngörülen 0,54 → gözlenen 0,35; 0,64 → 0,45; 0,74 → 0,50). Kalıntı aşırı güven küçümsenmemeli.
 

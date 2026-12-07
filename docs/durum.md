@@ -1,6 +1,6 @@
 # Durum
 
-Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
+Son güncelleme: 2026-12-07 (makale taslağı). Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar.md`.
 
 ## Neredeyiz
 - **Aşama 1 (ince dilim):** bitti.
@@ -32,6 +32,12 @@ Son güncelleme: 2026-12-07. Aşamalar: `docs/plan.md`; kararlar: `docs/kararlar
 - **İstem v3 (dev 15, ayarlanmış; `05_sonuclar.md` §3b):** şema uyumu B 12/15, C 14/15 (0,93; eşik 0,95'in hemen altı), sözlük dışı kimlik 0, süre ~22 sn; halüsinasyon oranı değişmedi (B 0,54 / C 0,44), figür sayısı yarıya düştü, B'de recall 0,74. Bağımsız doğrulama yok (v3 dev analizinden türetildi).
 - **Kısıtlı kod çözme (dev 15; `05_sonuclar.md` §3c):** lm-format-enforcer ile C + v3 şema uyumu **15/15** (B 14/15; kalan hata 700 belirteç kesilmesi); içerik metrikleri değişmedi (halüsinasyon C 0,44, B 0,53; precision 0,46; recall 0,95). Şema, yasak içerik, VRAM, süre ve recall ölçütleri C'de sağlandı; **halüsinasyon ölçütü (≤ 0,20) sağlanmadı**: ileri etiketlemeye aday yok. Bağımsız doğrulama yok (v3 dev'den ayarlı).
 - **Sıradaki kesin adım (kullanıcı kararı):** (1) halüsinasyonun anotatör ayrıntı düzeyinden mi modelden mi geldiğini ayırmak için dev 15'te çizim bazında insan incelemesi (model çıktısı ile anotasyon yan yana; yalnız siz görürsünüz); (2) ikinci anotatör (κ için); (3) Florence-2 (D) yalnız onayla. 35 değerlendirme çizimi kapalı. Qwen3-VL-4B önbelleği (`data/composition/hf_cache`, 8,3 GB) iş bitince silinir.
+
+## Makale taslağı (kido-development, 2026-12-07)
+- **Yapıldı (kullanıcı isteği, teslim günü; yeni deney/eğitim yok, kapalı test ve 35 kompozisyon çizimi açılmadı):** `docs/arastirma/kido_paper/`: `paper.md` (İngilizce; özet, giriş ve ilgili çalışmalar, veri, yöntem, protokol, bulgular, ablasyonlar, tartışma ve sınırlamalar, sonuç, kaynaklar), `paper_facts.md` (84 olgu, kaynak dosya eşlemesi; `build_facts.py`), 8 SVG şekil (`make_figures.py`; PNG commit denetiminden geçmediği için SVG), `denetim.md`.
+- **Kurallar uygulandı:** OOF ve test ayrı tablolarda; test "bağımsız değil, şubelerin %98,7'si train'de" etiketiyle; kompozisyon bölümü 15 örnekli, istemi ayarlanmış, tek anotatörlü keşifsel pilot; halüsinasyon eşiği (0,44 > 0,20) karşılanmadı ve açıkça yazıldı; Florence-2, ikinci anotatör, 35 örnek, nedensel iz testi "yapılmadı" olarak belirtildi.
+- **Denetleyici:** ŞÜPHELİ → 19 madde işlendi, 1 madde (ilgili çalışma kısmı ince) bilinçli açık bırakıldı (`denetim.md`). Referanslar web aramasıyla doğrulandı (tam metin okunmadı; [9] kısmen doğrulanmış; Tebyan kaynağı doğrulanamadığı için çıkarıldı). KIDO'nun coğrafi ayrıntısı doğrulanamadığı için yazılmadı.
+- **Bekleyen:** yazarlar/kurum bilgisi, hedef dergi biçimi, gerekirse ilgili çalışma bölümünün genişletilmesi (kaynaklar doğrulanarak), kaynakların tam metin kontrolü. Main'e merge yapılmadı.
 
 ## Son biten iş
 - **Aşama 2 kapandı** (2026-11-10): metin rapordaki "Detay" yerine "Çizgi miktarı" (toplam çizgi uzunluğu; `docs/plan_cizgi_miktari.md`,
