@@ -67,5 +67,22 @@ Yalnız şema uyumlu alt küme (katı): B2 n = 8: precision 0,583, recall 0,955,
 | Medyan süre | ≤ 30 sn | 30,2 | 28,7 | B2 sınırda aşıldı, C sağlandı |
 Hiçbir yaklaşım bütün ölçütleri sağlamadı: protokol 04 §6 gereği **ileri etiketlemeye aday değil**; sonuç "bu yöntem klinik rapora girmez, yalnız araştırma notu" şeklinde yazılır. C > B hibrit katkısı (renk/yerleşim): renk Jaccard 0,310 vs 0,223, yerleşim tam eşleşme 0,586 vs 0,385; ancak GA'lar örtüşüyor ve C'ye ölçülen olgular istemde verildi (kısmen kopyalama), n = 15: **kanıtlanamadı**. Okuma önerisi: kesin-nesne recall yüksek (0,90–0,97) iken precision düşük; asıl sorun şema/sözlük disiplini ve fazlalık nesnelerdir.
 
+## 3b. İstem v3 (dev 15; Qwen3-VL-4B nf4; v3 dev-15 hata analizinden türetildi: AYARLANMIŞ, bağımsız değil)
+Değişiklik yalnız istem (şema aynı; 04 deney kaydında koşudan önce commit'lendi, `8885012`). Aynı model revizyonu, seed 42, tek koşu.
+| | B v2 | B v3 | C v2 | C v3 |
+|---|---|---|---|---|
+| Şema uyumu | 8/15 | 12/15 | 9/15 | **14/15 (0,93)** |
+| Sözlük dışı kimlik | 3 | 0 | 5 | 0 |
+| Nesne precision | 0,422 | 0,433 | 0,463 | 0,463 |
+| Nesne recall | 0,897 | 0,744 | 0,974 | 0,949 |
+| Halüsinasyon oranı (GA95) | 0,470 (0,32–0,60) | 0,537 (0,27–0,71) | 0,439 (0,29–0,58) | 0,438 (0,23–0,62) |
+| Model nesne sayısı | 83 | 67 | 82 | 80 |
+| Figür (model; referans 33; tür-eşleşen) | 23; 21 | 12; 10 | 25; 17 | 13; 11 |
+| Bölge tam / komşu | 0,385 / 0,846 | 0,318 / 0,773 | 0,586 / 0,828 | 0,500 / 0,821 |
+| Renk Jaccard | 0,223 | 0,249 | 0,310 | 0,302 |
+| Medyan sn / tepe VRAM | 30,2 / 3,52 | 22,0 / 3,68 | 28,7 / 3,59 | 21,6 / 3,73 |
+| Piksel desteği olmayan renk beyanı | 24/61 | 16/51 | 9/53 | 7/51 |
+Yorum: v3 şema uyumunu belirgin artırdı (C: 9 → 14; eşik 0,95'in hemen altında, 14/15 = 0,933) ve sözlük dışı kimlikleri sıfırladı, süreyi ~%25 kısalttı. **Halüsinasyon oranı değişmedi** (GA'lar tamamen örtüşüyor; eşik ≤ 0,20 hâlâ çok uzak). Bedeli: figür sayısı yarıya düştü (kural 1 figürleri kısıtlıyor/atlatıyor olabilir; 33 referans figürün 11–13'ü), B'de recall 0,90 → 0,74. Halüsinasyonun asıl kaynağının (balon, yağmur-kar, bulut gibi tür tahmini hataları ve anotatör ayrıntı düzeyi) istemle giderilemediği görülüyor. Eşiklerin hiçbiri tamamlanmadı: ileri etiketlemeye aday yok. Not: bu kıyas aynı 15 çizimde ve v3, bu çizimlerin hata analiziyle ayarlandı; v3'ün üstünlüğü yeni veride doğrulanmadı.
+
 ## 4. Ablation, hata analizi, hesaplama maliyeti
 Ablation (A–B–C farkı, istem sürümleri) tek istem sürümüyle (v2) sınırlıdır; nesne düzeyi hata analizi yukarıda kategori sayımıyla verildi, çizim bazında inceleme yapılmadı. Hesaplama maliyeti: yukarıdaki tablo; B2/C eklenecek.
