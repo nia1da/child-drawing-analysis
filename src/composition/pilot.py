@@ -21,6 +21,11 @@ def dev_items():
     return [(f"c{i + 1:02d}", c) for i, c in enumerate(d["cizimler"]) if c["taraf"] == "dev"]
 
 
+def _mean_len(records, key):
+    lens = [len(r["cikti"][key]) for r in records if r["cikti"] and key in r["cikti"]]
+    return statistics.mean(lens) if lens else None
+
+
 def summarize(records, load_s=None, load_vram=None):
     """Toplu özet; ilk kayıt ısınma sayılır ve süre istatistiğine girmez."""
     timed = [r for r in records if not r.get("warmup") and "sn" in r]
@@ -30,8 +35,8 @@ def summarize(records, load_s=None, load_vram=None):
     out = {
         "n": n, "sema_uyumlu": ok, "sema_uyum_orani": ok / n if n else None,
         "yasak_sozcuklu_cikti": sum(1 for r in records if r["yasak"]),
-        "ortalama_nesne": statistics.mean(len(r["cikti"]["objects"]) for r in records if r["cikti"] and "objects" in r["cikti"]) if any(r["cikti"] for r in records) else None,
-        "ortalama_belirsiz": statistics.mean(len(r["cikti"]["unclear"]) for r in records if r["cikti"] and "unclear" in r["cikti"]) if any(r["cikti"] for r in records) else None,
+        "ortalama_nesne": _mean_len(records, "objects"),
+        "ortalama_belirsiz": _mean_len(records, "unclear"),
     }
     if secs:
         out |= {"sn_medyan": statistics.median(secs), "sn_min": secs[0], "sn_max": secs[-1]}
@@ -83,7 +88,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", required=True, choices=["rule", "smolvlm2", "qwen3vl4b"])
     ap.add_argument("--mode", default="B", choices=["B", "C"])
-    ap.add_argument("--prompt", default="v1")
+    ap.add_argument("--prompt", default="v2")
     ap.add_argument("--limit", type=int)
     a = ap.parse_args(argv)
     if a.model == "rule":

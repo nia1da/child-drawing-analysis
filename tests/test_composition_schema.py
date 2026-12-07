@@ -32,6 +32,12 @@ class SchemaTest(unittest.TestCase):
         s = OK.replace('"visible_action":null', '"visible_action":"holds a {thing}"')
         self.assertEqual(schema.check(s)[1], [])
 
+    def test_summary_without_objects_key(self):
+        recs = [{"sema_hatasi": ["x"], "yasak": [], "cikti": {"figures": []}, "sn": 1.0}]
+        s = pilot.summarize(recs)
+        self.assertIsNone(s["ortalama_nesne"])
+        self.assertEqual(s["sema_uyum_orani"], 0.0)
+
     def test_summary_excludes_warmup_time(self):
         recs = [{"sema_hatasi": [], "yasak": [], "cikti": {"objects": [], "unclear": []}, "sn": 99, "warmup": True, "tepe_vram_gb": 3.0},
                 {"sema_hatasi": [], "yasak": [], "cikti": {"objects": [1], "unclear": []}, "sn": 5, "tepe_vram_gb": 4.0}]

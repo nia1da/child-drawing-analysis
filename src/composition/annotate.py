@@ -47,6 +47,12 @@ def validate(ann):
         errs.append("mekân")
     if any(r not in LEX["renkler"] for r in ann.get("renkler", [])):
         errs.append("renk")
+    if any(c not in LEX["cevre_ogeleri"] for c in ann.get("cevre", [])):
+        errs.append("çevre ögesi")
+    alts = set(LEX["insan_alt"] + LEX["hayvan_alt"])
+    for f in ann.get("figurler", []):
+        if f.get("alt") not in (None, "") and f["alt"] not in alts:
+            errs.append("figür alt türü")
     if not ann.get("tamam"):
         errs.append("'tamam' işaretlenmemiş")
     return errs
@@ -145,9 +151,12 @@ async function save(tamam){const r=await fetch('/api/ann/'+cur,{method:'POST',bo
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--annotator", required=True)
-    ap.add_argument("--side", default="all", choices=["dev", "eval", "all"])
+    ap.add_argument("--side", default="dev", choices=["dev", "eval", "all"])
+    ap.add_argument("--allow-eval", action="store_true", help="35 değerlendirme çizimini açar (protokol: yalnız kullanıcı kararıyla)")
     ap.add_argument("--port", type=int, default=8765)
     a = ap.parse_args(argv)
+    if a.side != "dev" and not a.allow_eval:
+        sys.exit("--side eval/all için --allow-eval gerekir (değerlendirme çizimleri pilot aşamasında kapalı)")
     if not ANNOTATOR.match(a.annotator):
         sys.exit("anotatör adı: küçük harf/rakam/_ (en çok 16)")
     srv = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(a.annotator, a.side))
